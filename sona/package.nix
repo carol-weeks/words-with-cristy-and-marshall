@@ -19,7 +19,7 @@ in stdenv.mkDerivation {
   inherit version;
   src = if bundle != null then bundle else fetchurl {
     url = "https://github.com/jhdrummer3/words-with-cristy-and-marshall/releases/download/v${version}/WordsWithCristyAndMarshall-Linux.tar.gz";
-    hash = lib.fakeHash;
+    hash = "sha256-OBoDea4zSz5cffEvDxaWm/qXk3/jcOQ9Eg+TdzoMUGs=";
   };
   sourceRoot = ".";
   nativeBuildInputs = [ makeWrapper ];
