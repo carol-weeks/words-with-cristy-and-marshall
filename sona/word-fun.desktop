@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Word Fun with Cristy and Marshall
+GenericName=Word Games
+Comment=40 talking word games from Pre-K to College, with Cristy and Marshall the robots
+Exec=word-fun
+Icon=accessories-dictionary
+Terminal=false
+Categories=Game;Education;KidsGame;
+Keywords=words;spelling;vocabulary;trivia;memory;school;audio game;accessible;

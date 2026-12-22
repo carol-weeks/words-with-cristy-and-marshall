@@ -1,0 +1,80 @@
+// Checks every question maker in every grade and level: each question has
+// at least two different answers, the right one among them, nothing empty,
+// and typed answers have a word to type. Also checks the word lists.
+// Run: nvgt tests/test_games.nvgt   (prints PASSED or the failures)
+#include "../src/app.nvgt"
+
+int fails = 0;
+int checks = 0;
+void check(bool ok, const string&in what) {
+	checks++;
+	if (!ok) {
+		fails++;
+		if (fails < 40) println("FAIL: " + what);
+	}
+}
+
+void check_q(Q@ q, const string&in where) {
+	check(@q != null, where + ": no question");
+	if (@q == null) return;
+	check(!q.prompt.empty(), where + ": empty question");
+	if (!q.typed.empty()) return;
+	check(q.choices.length() >= 2, where + ": fewer than 2 answers: " + q.prompt);
+	check(q.answer >= 0 && q.answer < int(q.choices.length()), where + ": right answer missing: " + q.prompt);
+	for (uint i = 0; i < q.choices.length(); i++) {
+		check(!q.choices[i].trim_whitespace().empty(), where + ": empty answer in " + q.prompt);
+		for (uint k = i + 1; k < q.choices.length(); k++) check(q.choices[i].lower() != q.choices[k].lower(), where + ": same answer twice (" + q.choices[i] + ") in " + q.prompt);
+	}
+}
+
+void main() {
+	load_words();
+	collect_all_words();
+	check(g_games.length() == 40, "40 games, found " + g_games.length());
+	check(g_words.length() == 210, "210 words, found " + g_words.length());
+	for (int g = 0; g < GRADES; g++) {
+		check(words_for(g).length() >= 25, "grade " + g + " has enough words");
+		int tv = 0;
+		for (uint i = 0; i < g_trivia.length(); i++) if (g_trivia[i].grade == g) tv++;
+		check(tv >= 10, "grade " + g + " has trivia");
+	}
+	for (uint i = 0; i < g_words.length(); i++) {
+		Word@ w = g_words[i];
+		check(w.sentence.find("___") >= 0, w.word + " sentence has a blank");
+		check(w.syllables >= 1, w.word + " syllables");
+	}
+	// Spelling mistakes are never the right spelling.
+	for (int t = 0; t < 500; t++) {
+		Word@ w = g_words[random(0, g_words.length() - 1)];
+		check(misspell(w.word) != w.word, "misspell changes " + w.word);
+	}
+	QMaker@[] makers = {@mk_trivia, @mk_define, @mk_whatword, @mk_spell, @mk_mixup, @mk_missing, @mk_unscramble, @mk_firstletter, @mk_lastletter, @mk_rhyme, @mk_synonym, @mk_opposite, @mk_oddone, @mk_category, @mk_count, @mk_syllable, @mk_vowels, @mk_abc, @mk_chain, @mk_compound, @mk_plural, @mk_past, @mk_blank, @mk_typing, @mk_backwards, @mk_hidden, @mk_ladder, @mk_truefalse, @mk_homophone, @mk_prefix, @mk_suffix, @mk_longest, @mk_any, @mk_clues, @mk_pos, @mk_spelledout};
+	string[] names = {"trivia", "define", "whatword", "spell", "mixup", "missing", "unscramble", "firstletter", "lastletter", "rhyme", "synonym", "opposite", "oddone", "category", "count", "syllable", "vowels", "abc", "chain", "compound", "plural", "past", "blank", "typing", "backwards", "hidden", "ladder", "truefalse", "homophone", "prefix", "suffix", "longest", "speed", "clues", "pos", "spelledout"};
+	int made = 0;
+	for (int g = 0; g < GRADES; g++) {
+		g_grade = g;
+		for (int l = 1; l <= LEVELS; l += 3) {
+			g_level = l;
+			for (uint m = 0; m < makers.length(); m++) {
+				g_recent.resize(0);
+				for (int k = 0; k < 12; k++) {
+					Q@ q = makers[m]();
+					check_q(q, names[m] + " grade " + g + " level " + l);
+					made++;
+				}
+			}
+		}
+	}
+	// A sample of questions, to read through by ear or eye.
+	g_grade = 3;
+	g_level = 5;
+	for (uint m = 0; m < makers.length(); m++) {
+		Q@ q = makers[m]();
+		string line = names[m] + ": " + q.prompt;
+		if (q.typed.empty()) line += " [" + join(q.choices, " / ") + "] right: " + q.choices[q.answer];
+		else line += " [type: " + q.typed + "]";
+		println(line);
+	}
+	println(made + " questions made, " + checks + " checks, " + fails + " failed.");
+	println(fails == 0 ? "PASSED" : "FAILED");
+}

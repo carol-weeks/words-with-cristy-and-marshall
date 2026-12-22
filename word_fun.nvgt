@@ -1,0 +1,32 @@
+// Word Fun with Cristy and Marshall: 40 word games for every level, from
+// Pre-K to College, with Cristy and Marshall, two friendly robots.
+// Players sign in, choose their grade, and their progress is saved.
+// For Windows, Linux and Sona, and Android, made with NVGT.
+// Everything is spoken through the screen reader (NVDA, Linda or Orca,
+// TalkBack), with pictures, mouse and touch for people who can see.
+
+#pragma asset "sounds"
+#pragma asset "fonts"
+#pragma document "README.txt"
+
+#include "src/app.nvgt"
+
+void main() {
+	g_root = get_preferences_path("SonaGroop", "WordFun");
+	if (!directory_exists(g_root)) directory_create(g_root);
+	g_folder = g_root;
+	load_words();
+	collect_all_words();
+	g_screen.setup(show_window(APP_NAME + " with Cristy and Marshall"));
+	g_screen.heading = APP_NAME + " with Cristy and Marshall";
+	touch_setup();
+	sfx("menu_open");
+	say(APP_NAME + " with Cristy and Marshall. " + android_start_hint(), true);
+	wait(300);
+	while (true) {
+		if (!sign_in()) break;
+		if (main_menu()) break;
+	}
+	marshall("Bye bye! Come back soon for more word fun!");
+	wait(1800);
+}

@@ -1,0 +1,295 @@
+// Word Fun: Cristy and Marshall, and the question rounds most games use.
+//
+// Cristy is a pink robot who asks the questions; a bright chirp plays before
+// she talks. Marshall is a blue robot who cheers you on and helps when an
+// answer is wrong; a low boop plays before he talks.
+//
+// A question is read out with its answers. Up and Down (or Left and Right,
+// or swipes) move through the answers, Enter chooses, number keys 1 to 9
+// choose straight away. R reads the question again, A reads all the answers,
+// H asks Marshall for a hint (he takes away one wrong answer), S says the
+// score, Escape pauses.
+
+string[] cristy_praise = {"Great job!", "Correct!", "You got it!", "Beep boop, that's right!", "Super!", "Yes! My circuits are dancing!", "Wonderful!", "Right on!", "Excellent!", "You are a word star!"};
+string[] marshall_oops = {"Oops, not quite.", "Nice try!", "Almost!", "Good guess, but no.", "Not this time."};
+string[] marshall_cheers = {"Marshall says: You did it! High five!", "Marshall says: Woo hoo! That was awesome!", "Marshall says: My gears are spinning with joy!", "Marshall says: You are amazing with words!"};
+string[] marshall_tries = {"Marshall says: Don't give up, you can do it!", "Marshall says: Let's try again together!", "Marshall says: Every try makes your brain stronger!", "Marshall says: So close! One more time!"};
+
+void cristy(const string&in text, bool interrupt = true) {
+	sfx("cristy");
+	g_pic.robot_talking = 1;
+	say(text, interrupt);
+}
+
+void marshall(const string&in text, bool interrupt = true) {
+	sfx("marshall");
+	g_pic.robot_talking = 2;
+	say(text, interrupt);
+}
+
+class Q {
+	string prompt;          // what Cristy asks
+	string short_prompt;    // shown on the screen; prompt if empty
+	string[] choices;
+	int answer = 0;
+	string typed;           // for typed answers: the word to type
+	string after;           // said after the answer, like the meaning
+	int time_ms = 0;        // 0 for no time limit
+	bool hint_used = false;
+	string[] clues;         // more clues, given one at a time with C
+}
+
+funcdef Q@ QMaker();
+
+// How many answers to choose from: 2 or 3 for Pre-K, more in later grades and levels.
+int choices_n() {
+	if (g_grade == 0) return lv_i(2, 3);
+	if (g_grade >= 4) return lv_i(3, 5);
+	return lv_i(3, 4);
+}
+
+// Makes a question from the right answer and some wrong ones. Wrong answers
+// that match the right one, or each other, are left out.
+Q@ choice_q(const string&in prompt, const string&in right, const string[]&in wrongs, int n = -1) {
+	if (n < 0) n = choices_n();
+	Q q;
+	q.prompt = prompt;
+	string[] pool;
+	for (uint i = 0; i < wrongs.length(); i++) {
+		string w = wrongs[i];
+		if (w.empty() || w.lower() == right.lower()) continue;
+		bool dup = false;
+		for (uint k = 0; k < pool.length(); k++) if (pool[k].lower() == w.lower()) dup = true;
+		if (!dup) pool.insert_last(w);
+	}
+	shuffle_strings(pool);
+	while (int(pool.length()) > n - 1) pool.remove_at(pool.length() - 1);
+	pool.insert_last(right);
+	shuffle_strings(pool);
+	q.choices = pool;
+	q.answer = pool.find(right);
+	return q;
+}
+
+// Wrong answers: other words from the grade, chosen by a field.
+string[]@ other_words(const string&in not_this, int n, int field = 0) {
+	string[] out_w;
+	Word@[]@ list = words_for(g_grade);
+	int[] order;
+	for (uint i = 0; i < list.length(); i++) order.insert_last(i);
+	for (int i = int(order.length()) - 1; i > 0; i--) {
+		int j = random(0, i);
+		int t = order[i];
+		order[i] = order[j];
+		order[j] = t;
+	}
+	for (uint i = 0; i < order.length() && int(out_w.length()) < n; i++) {
+		Word@ w = list[order[i]];
+		string v = field == 1 ? w.meaning : w.word;
+		if (w.word == not_this || v.empty()) continue;
+		out_w.insert_last(v);
+	}
+	return out_w;
+}
+
+int g_right = 0;
+int g_asked = 0;
+
+string choice_text(Q@ q, int i) {
+	return q.choices[i] + ", " + (i + 1) + " of " + q.choices.length();
+}
+
+void show_q(Q@ q, int focus, const string&in score) {
+	g_pic.lines = {q.short_prompt.empty() ? q.prompt : q.short_prompt, score};
+	g_pic.choices = q.choices;
+	g_pic.choice_focus = focus;
+}
+
+// Asks one question. Returns 1 right, 0 wrong, -1 when the game was stopped.
+int ask(Q@ q, const string&in score) {
+	int focus = 0;
+	show_q(q, -1, score);
+	cristy(q.prompt + " " + (system_is_mobile ? "Swipe" : "Arrows") + " for the answers.");
+	clear_keys();
+	g_choice_clicked = -1;
+	uint64 began = game_ms();
+	bool warned = false;
+	while (true) {
+		if (!game_step()) return -1;
+		if (q.time_ms > 0) {
+			int left = q.time_ms - int(game_ms() - began);
+			if (left < 3000 && !warned) {
+				warned = true;
+				sfx("tick");
+			}
+			if (left <= 0) {
+				sfx("wrong");
+				marshall("Time's up! The answer was " + q.choices[q.answer] + ".");
+				wait(900);
+				return 0;
+			}
+		}
+		int a = arrow_pressed();
+		int moved = -2;
+		if (a == 2 || a == 1) moved = focus <= 0 ? int(q.choices.length()) - 1 : focus - 1;
+		if (a == 4 || a == 3) moved = focus >= int(q.choices.length()) - 1 ? 0 : focus + 1;
+		if (g_pic.choice_focus < 0 && moved != -2) moved = (a == 4 || a == 3) ? 0 : int(q.choices.length()) - 1;
+		if (moved != -2) {
+			focus = moved;
+			g_pic.choice_focus = focus;
+			sfx("menu_move");
+			say(choice_text(q, focus), true);
+		}
+		int chosen = -1;
+		for (int k = 0; k < 9 && k < int(q.choices.length()); k++) {
+			if (key_pressed(KEY_1 + k) || key_pressed(KEY_NUMPAD_1 + k)) chosen = k;
+		}
+		if (g_choice_clicked >= 0) {
+			chosen = g_choice_clicked;
+			g_choice_clicked = -1;
+		}
+		if (enter_pressed()) {
+			if (g_pic.choice_focus < 0) {
+				say("First move to an answer with the " + (system_is_mobile ? "swipes." : "arrows."), true);
+				continue;
+			}
+			chosen = focus;
+		}
+		if (key_pressed(KEY_R)) cristy(q.prompt);
+		if (key_pressed(KEY_C)) {
+			if (q.clues.length() == 0) say(q.prompt.find("Clue") >= 0 ? "No more clues. Take your best guess!" : "There are no clues in this game.", true);
+			else {
+				q.prompt += " " + q.clues[0];
+				q.clues.remove_at(0);
+				sfx("clue");
+				cristy(q.prompt);
+			}
+		}
+		if (key_pressed(KEY_A)) {
+			string all = "The answers: ";
+			for (uint k = 0; k < q.choices.length(); k++) all += (k + 1) + ", " + q.choices[k] + ". ";
+			say(all, true);
+		}
+		if (key_pressed(KEY_H)) {
+			if (q.choices.length() <= 2) marshall("Marshall says: Only two left. You can do it!");
+			else {
+				int drop = -1;
+				for (int k = int(q.choices.length()) - 1; k >= 0; k--) if (k != q.answer) { drop = k; break; }
+				string gone = q.choices[drop];
+				string keep = q.choices[q.answer];
+				q.choices.remove_at(drop);
+				q.answer = q.choices.find(keep);
+				q.hint_used = true;
+				focus = 0;
+				g_pic.choices = q.choices;
+				g_pic.choice_focus = -1;
+				marshall("Marshall says: It is not " + gone + ".");
+			}
+		}
+		if (chosen >= 0) {
+			g_pic.choice_focus = chosen;
+			if (chosen == q.answer) {
+				sfx("right");
+				cristy(pick(cristy_praise) + (q.after.empty() ? "" : " " + q.after));
+				wait(q.after.empty() ? 700 : 1400);
+				return 1;
+			}
+			sfx("wrong");
+			marshall(pick(marshall_oops) + " The answer is " + q.choices[q.answer] + "." + (q.after.empty() ? "" : " " + q.after));
+			wait(1600);
+			return 0;
+		}
+	}
+	return -1;
+}
+
+// Asks for a typed word, like in a spelling bee. Letters are said as you
+// type, Backspace deletes, R says the word again, Enter checks.
+// Returns 1 right, 0 wrong, -1 stopped.
+int ask_typed(Q@ q, const string&in score, const string&in say_again) {
+	int r = ask_typed_inner(q, score, say_again);
+	g_typing = false;
+	return r;
+}
+
+int ask_typed_inner(Q@ q, const string&in score, const string&in say_again) {
+	string text = "";
+	g_pic.lines = {q.short_prompt.empty() ? q.prompt : q.short_prompt, score, "Your answer: "};
+	g_pic.choices.resize(0);
+	g_typing = true;
+	cristy(q.prompt + " Type it, then press Enter. Down arrow says it again.");
+	clear_keys();
+	get_characters();
+	uint64 began = game_ms();
+	while (true) {
+		if (!game_step()) return -1;
+		if (q.time_ms > 0 && int(game_ms() - began) > q.time_ms) {
+			sfx("wrong");
+			marshall("Time's up! It is spelled " + spelled(q.typed) + ".");
+			wait(1200);
+			return 0;
+		}
+		string ch = get_characters();
+		for (uint i = 0; i < ch.length(); i++) {
+			string c = ch.substr(i, 1).lower();
+			if (ALPHABET.find(c) >= 0 || c == " " || c == "-" || c == "'") {
+				text += c;
+				say(c == " " ? "space" : c, true);
+			}
+		}
+		if (key_repeating(KEY_BACK)) {
+			if (text.length() > 0) {
+				string gone = text.substr(text.length() - 1);
+				text = text.substr(0, text.length() - 1);
+				say(gone + " deleted", true);
+			} else say("Empty", true);
+		}
+		if (key_pressed(KEY_F2) || key_pressed(KEY_UP)) say(text.empty() ? "Empty" : spelled(text), true);
+		if (key_pressed(KEY_F3) || key_pressed(KEY_DOWN)) cristy(say_again);
+		g_pic.lines = {q.short_prompt.empty() ? q.prompt : q.short_prompt, score, "Your answer: " + text + "_"};
+		if (key_pressed(KEY_RETURN) || key_pressed(KEY_NUMPAD_ENTER)) {
+			if (text.empty()) {
+				say("Type the word first. Down arrow hears it again.", true);
+				continue;
+			}
+			if (text.trim_whitespace() == q.typed.lower()) {
+				sfx("right");
+				cristy(pick(cristy_praise) + " " + spelled(q.typed) + ". " + q.after);
+				wait(1200);
+				return 1;
+			}
+			sfx("wrong");
+			marshall(pick(marshall_oops) + " You typed " + spelled(text) + ". It is spelled " + spelled(q.typed) + ".");
+			wait(2200);
+			return 0;
+		}
+	}
+	return -1;
+}
+
+// A whole level of questions. The maker makes each question. Most levels
+// have 6 to 10 questions, and you need a bit more right in later levels.
+void run_quiz(GameInfo@ gi, QMaker@ maker, int typed_mode = 0) {
+	int count = lv_i(6, 10);
+	int need = int(float(count) * lv_f(0.6, 0.85) + 0.99);
+	if (!game_intro(gi.title, gi.how + keys_help(), "get " + need + " of " + count + " right")) return;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	g_right = 0;
+	g_asked = 0;
+	for (int i = 0; i < count; i++) {
+		g_status = g_right + " right out of " + g_asked + ". Question " + (i + 1) + " of " + count + ".";
+		Q@ q = maker();
+		string score = "Question " + (i + 1) + " of " + count + ". " + g_right + " right.";
+		int r = q.typed.empty() ? ask(q, score) : ask_typed(q, score, q.after.empty() ? q.typed : q.prompt);
+		if (r < 0) break;
+		g_asked++;
+		g_right += r;
+		g_pic.robot_talking = 0;
+	}
+	level_end(gi.title, g_right, "right answers", g_right >= need, g_right + " right out of " + count + ".");
+}
+
+string keys_help() {
+	if (system_is_mobile) return " Swipe to hear the answers and double tap to choose.";
+	return " Use Up and Down to hear the answers, and Enter to choose. Number keys choose too. R reads the question again, A reads all the answers, H asks Marshall for a hint, S says your score, and Escape pauses. When you type a word, Up arrow spells what you typed, Down arrow says the word again, and F5 says your score.";
+}

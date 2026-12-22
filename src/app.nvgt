@@ -1,0 +1,283 @@
+// Word Fun: everything but the start. word_fun.nvgt starts the game, and
+// tests/test_games.nvgt uses this file to check the games.
+
+#include "menu.nvgt"
+#include "speech_touch.nvgt"
+#include "screen.nvgt"
+#include "game_kit.nvgt"
+#include "words.nvgt"
+#include "quiz.nvgt"
+#include "word_games.nvgt"
+#include "profiles.nvgt"
+
+const string VERSION = "1.0.0";
+const string APP_NAME = "Word Fun";
+
+string g_folder;           // where this player's scores and settings are kept
+int g_volume = 0;
+
+// ---- Settings ----
+
+string settings_path() { return g_folder + "/settings.cfg"; }
+
+void load_settings() {
+	g_volume = 0;
+	g_touch_mode = TOUCH_MODE_TAP;
+	g_grade = 2;
+	if (!file_exists(settings_path())) return;
+	string[]@ lines = file_get_contents(settings_path()).split("\n");
+	for (uint i = 0; i < lines.length(); i++) {
+		string l = lines[i].trim_whitespace();
+		int eq = l.find("=");
+		if (eq <= 0) continue;
+		string k = l.substr(0, eq);
+		string v = l.substr(eq + 1);
+		if (k == "volume") g_volume = parse_int(v);
+		else if (k == "touch_mode") g_touch_mode = parse_int(v);
+		else if (k == "grade") g_grade = parse_int(v);
+	}
+	if (g_volume < -30 || g_volume > 0) g_volume = 0;
+	if (g_touch_mode < 0 || g_touch_mode > 2) g_touch_mode = TOUCH_MODE_TAP;
+	if (g_grade < 0 || g_grade >= GRADES) g_grade = 2;
+}
+
+void save_settings() {
+	file_put_contents(settings_path(), "volume=" + g_volume + "\ntouch_mode=" + g_touch_mode + "\ngrade=" + g_grade + "\n");
+	sound_master_volume = float(g_volume);
+}
+
+// ---- Menus ----
+
+void wf_menu_callback(menu@ m, string data) {
+	touch_monitor();
+	touch_release_simulated_keys();
+	if (key_pressed(KEY_AC_BACK)) {
+		simulate_key_down(KEY_ESCAPE);
+		g_back_escape_down = true;
+	}
+	if (system_is_mobile) {
+		if (key_pressed(KEY_RIGHT)) {
+			g_last_input_ms = ticks();
+			simulate_key_down(KEY_DOWN);
+			g_menu_sim_key = KEY_DOWN;
+		} else if (key_pressed(KEY_LEFT)) {
+			g_last_input_ms = ticks();
+			simulate_key_down(KEY_UP);
+			g_menu_sim_key = KEY_UP;
+		}
+	}
+	// S (or a long press on a phone): who is playing, and the grade.
+	if (key_pressed(KEY_S) && !key_down(KEY_LCTRL) && !key_down(KEY_RCTRL) && @g_player != null) say(g_player.name + ", " + grade_name(g_grade) + ". " + g_progress.summary(), true);
+	int clicked = g_screen.draw_menu(m);
+	if (clicked >= 0) {
+		m.set_focused_item(clicked, false);
+		simulate_key_down(KEY_RETURN);
+		g_menu_sim_key = KEY_RETURN;
+	}
+}
+
+menu@ make_menu(string intro) {
+	menu m;
+	m.intro_text = intro;
+	m.click_sound = "menu_move";
+	m.select_sound = "menu_select";
+	m.edge_sound = "menu_edge";
+	m.open_sound = "menu_open";
+	m.close_sound = "menu_close";
+	m.sounds_prefix = "sounds/";
+	m.sounds_suffix = ".wav";
+	m.wrap = true;
+	m.focus_first_item = true;
+	m.first_letter_nav = false;
+	@m.background_callback = wf_menu_callback;
+	return m;
+}
+
+string nav_hint() {
+	if (system_is_mobile) return " Swipe to move, double tap to choose.";
+	return " Arrows to move, Enter to choose, Escape to go back.";
+}
+
+// Runs a menu; returns the chosen item's id, or "" for Escape or Back.
+string run_menu(menu@ m) {
+	int idx = m.run();
+	if (idx < 0) return "";
+	return m.selected_item_id;
+}
+
+// ---- Grade ----
+
+string[] grade_about = {
+	"Pre-K: animals, colors, foods, and first letters. Two or three answers to choose from.",
+	"Kindergarten: everyday words, rhymes and the alphabet.",
+	"Grades 1 and 2: words like library, whisper and question, and first spelling.",
+	"Grades 3 to 5: words like habitat, fragile and journey, prefixes and suffixes.",
+	"Middle School: words like hypothesis, democracy and metaphor.",
+	"High School: words like ambiguous, resilient and irony.",
+	"College: words like ubiquitous, epistemology and juxtaposition."
+};
+
+void grade_menu() {
+	menu@ m = make_menu("Choose your grade. Every game has its own 10 levels in each grade." + nav_hint());
+	for (int g = 0; g < GRADES; g++) m.add_item(grade_about[g] + (g == g_grade ? " Chosen now." : ""), "" + g);
+	m.set_focused_item(g_grade, false);
+	m.focus_first_item = false;
+	string c = run_menu(m);
+	if (c.empty()) return;
+	g_grade = parse_int(c);
+	save_settings();
+	sfx("saved");
+	cristy("Your grade is now " + grade_name(g_grade) + ". Let's play!");
+	wait(500);
+}
+
+// ---- Games ----
+
+void games_menu() {
+	int focus = 0;
+	while (true) {
+		menu@ m = make_menu("40 word games, " + grade_name(g_grade) + ". The first three are Word Trivia, Word Memory Match and Definition Match." + nav_hint());
+		for (uint i = 0; i < g_games.length(); i++) {
+			string pid = g_games[i].id + "@" + g_grade;
+			m.add_item((i + 1) + ". " + g_games[i].title + ", " + g_progress.levels_passed(pid) + " of 10 passed", g_games[i].id);
+		}
+		m.add_item("Go back", "back");
+		m.set_focused_item(focus, false);
+		m.focus_first_item = false;
+		string c = run_menu(m);
+		if (c == "" || c == "back") return;
+		for (uint i = 0; i < g_games.length(); i++) if (g_games[i].id == c) focus = i;
+		play_game(c);
+	}
+}
+
+void surprise() {
+	GameInfo@ gi = g_games[random(0, g_games.length() - 1)];
+	cristy("Beep boop! Cristy picked " + gi.title + " for you!");
+	wait(1400);
+	play_game(gi.id);
+}
+
+void meet_robots() {
+	g_pic.reset("Cristy and Marshall", 0x283593);
+	g_pic.lines = {"Meet Cristy and Marshall"};
+	g_screen.draw_game();
+	cristy("Hi! I'm Cristy, a word robot. I love letters, spelling, and big fancy words. I ask the questions in every game, and I cheer when you get them right!");
+	wait_speech(9000);
+	g_screen.draw_game();
+	marshall("And I'm Marshall! I'm Cristy's best robot buddy. I help when an answer is tricky. In any game, press H and I'll take away a wrong answer for you. Just don't leave me hanging in Robot Rescue!");
+	wait_speech(10000);
+	g_screen.draw_game();
+	cristy("Together we have 40 word games, for everyone from Pre-K to College. Let's have fun with words!");
+	wait_speech(6000);
+	g_pic.active = false;
+}
+
+// Waits while the robots talk; any key goes on.
+void wait_speech(int ms) {
+	uint64 until = ticks() + ms;
+	clear_keys();
+	while (ticks() < until) {
+		wait(10);
+		touch_monitor();
+		touch_release_simulated_keys();
+		if (enter_pressed() || key_pressed(KEY_ESCAPE) || key_pressed(KEY_AC_BACK)) break;
+		g_screen.draw_game();
+	}
+	clear_keys();
+}
+
+// ---- Settings and help ----
+
+void settings_menu() {
+	while (true) {
+		menu@ m = make_menu("Settings." + nav_hint());
+		m.add_item("Grade: " + grade_name(g_grade), "grade");
+		m.add_item("Sound volume: " + (g_volume == 0 ? "loudest" : "" + g_volume), "volume");
+		if (!system_is_mobile) m.add_item("Touch screen: " + touch_mode_name(g_touch_mode), "touch");
+		if (system_is_mobile) m.add_item("Speech: " + speech_mode_name(g_speech_mode), "speech");
+		m.add_item("Go back", "back");
+		string c = run_menu(m);
+		if (c == "" || c == "back") return;
+		if (c == "grade") grade_menu();
+		else if (c == "volume") {
+			menu@ v = make_menu("Sound volume." + nav_hint());
+			for (int i = 0; i >= -30; i -= 3) v.add_item(i == 0 ? "Loudest" : "" + i, "" + i);
+			v.set_focused_item(-g_volume / 3, false);
+			v.focus_first_item = false;
+			string vc = run_menu(v);
+			if (vc != "") g_volume = parse_int(vc);
+		} else if (c == "touch") g_touch_mode = (g_touch_mode + 1) % 3;
+		else if (c == "speech") set_speech_mode((g_speech_mode + 1) % 3);
+		save_settings();
+		sfx("saved");
+	}
+}
+
+void help_menu() {
+	string[] lines = {
+		APP_NAME + " with Cristy and Marshall, version " + VERSION + ": 40 word games for every level, from Pre-K to College.",
+		"Use the Up and Down arrows to read this help one line at a time. Escape goes back.",
+		"Cristy is a pink robot who asks the questions. You hear a bright chirp when she talks. Marshall is a blue robot who cheers you on and helps. You hear a low boop when he talks.",
+		"Sign in: each player chooses their name, with a PIN if they want one. Your grade, open levels and best scores are saved for you.",
+		"Grade: choose Pre-K, Kindergarten, Grades 1 and 2, Grades 3 to 5, Middle School, High School, or College. The words and questions fit your grade. Each game has 10 levels in each grade.",
+		"In most games, Cristy asks a question. Use Up and Down to hear the answers, and Enter to choose. Number keys 1 to 9 choose straight away. R reads the question again. A reads all the answers. H asks Marshall for a hint: he takes away one wrong answer. S says your score. Escape pauses.",
+		"Typing games: in Spelling Bee, Unscramble and Typing Race you type the word, then press Enter. Up arrow spells what you typed, Down arrow says the word again, Backspace deletes, and F5 says your score. On a phone, and in Pre-K and Kindergarten, you choose the right spelling instead.",
+		"Word Memory Match: move with the arrows, Enter turns a card over and Cristy reads its word. Find all the pairs before you run out of turns.",
+		"Robot Rescue: type letters, or choose them with Up and Down and Enter, to guess the secret word and pull Marshall up. F2 says the word so far, F3 gives the meaning, F4 says the letters you guessed.",
+		"Catch the Word: press Enter or Space only when a word belongs in the group.",
+		"Clue Detective: press C for another clue.",
+		"Sentence Builder: choose the words of the sentence in the right order.",
+		"Lightning Round: answer as many as you can in one minute.",
+		"The games: Word Trivia, Word Memory Match, Definition Match, What's the Word, Spelling Bee, Marshall's Mix-Up, Missing Letter, Unscramble, First Letter, Last Letter, Rhyme Time, Same Meaning, Opposites, Odd One Out, Word Groups, Letter Count, Syllable Clap, Vowel Hunt, ABC Order, Robot Rescue, Word Chain, Compound Builder, Plural Power, Past Tense Time Machine, Fill the Blank, Typing Race, Backwards Words, Hidden Words, Word Ladder, True or False, Sound-Alikes, Prefix Power, Suffix Shop, Longest Word, Lightning Round, Clue Detective, Part of Speech, Spelled Out, Catch the Word, and Sentence Builder.",
+		"Surprise Me lets Cristy pick a game for you.",
+		"On a phone: swipe to move and double tap to choose. Press Back to go back. To play with TalkBack on, pause TalkBack first, so swipes reach the game. Tap and hold to hear the score.",
+		"Primary owners: Joshua Hildebrand and Carol Weeks. Made with NVGT, the NonVisual Gaming Toolkit."
+	};
+	menu@ m = make_menu("How to play " + APP_NAME + ".");
+	m.wrap = false;
+	for (uint i = 0; i < lines.length(); i++) m.add_item(lines[i], "" + i);
+	run_menu(m);
+}
+
+// The main menu for the player who is signed in. Returns true to quit,
+// false when the player signed out.
+bool main_menu() {
+	cristy("Hi, " + g_player.name + "! Cristy and Marshall are ready to play. Your grade is " + grade_name(g_grade) + ".", false);
+	wait(300);
+	while (true) {
+		menu@ m = make_menu("Main menu." + nav_hint());
+		m.intro_interrupt = false;
+		g_screen.subheading = g_player.name + ", " + grade_name(g_grade) + ". " + g_progress.summary();
+		g_screen.heading = APP_NAME + " with Cristy and Marshall";
+		m.add_item("Play: 40 word games", "games");
+		m.add_item("Surprise me: Cristy picks a game", "surprise");
+		m.add_item("Grade: " + grade_name(g_grade) + ". Change it", "grade");
+		m.add_item("Meet Cristy and Marshall", "meet");
+		m.add_item("Player: " + g_player.name + ". Progress, sign out, PIN", "player");
+		m.add_item("Settings", "settings");
+		m.add_item("How to play", "help");
+		m.add_item("Quit", "quit");
+		string ch = run_menu(m);
+		g_screen.subheading = "";
+		if (ch == "") {
+			menu@ q = make_menu("Quit " + APP_NAME + "?");
+			q.add_item("No, stay", "no");
+			q.add_item("Yes, quit", "yes");
+			if (run_menu(q) == "yes") return true;
+			continue;
+		}
+		if (ch == "quit") return true;
+		if (ch == "games") games_menu();
+		else if (ch == "surprise") surprise();
+		else if (ch == "grade") grade_menu();
+		else if (ch == "meet") meet_robots();
+		else if (ch == "player") {
+			if (player_menu()) return false;
+		} else if (ch == "settings") settings_menu();
+		else if (ch == "help") help_menu();
+		g_screen.heading = APP_NAME + " with Cristy and Marshall";
+	}
+	return true;
+}
+

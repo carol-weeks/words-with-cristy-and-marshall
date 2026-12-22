@@ -1,0 +1,218 @@
+// Word Fun: the words for each grade, and small helpers for words and
+// letters. The lists themselves are in word_data.nvgt (made by
+// tools/make_data.py).
+
+#include "word_data.nvgt"
+
+const int GRADES = 7;
+string[] grade_names = {"Pre-K", "Kindergarten", "Grades 1 and 2", "Grades 3 to 5", "Middle School", "High School", "College"};
+int g_grade = 2;
+
+string grade_name(int g) {
+	if (g < 0 || g >= GRADES) return grade_names[2];
+	return grade_names[g];
+}
+
+class Word {
+	int grade;
+	string word;
+	string pos;
+	string meaning;
+	string group;
+	int syllables;
+	string same;      // "" when there is none
+	string opposite;  // "" when there is none
+	string sentence;  // with ___ where the word goes
+}
+
+Word@[] g_words;
+
+class Trivia {
+	int grade;
+	string question;
+	string right;
+	string[] wrong;
+}
+
+Trivia@[] g_trivia;
+
+void load_words() {
+	if (g_words.length() > 0) return;
+	for (uint i = 0; i < DATA_WORDS.length(); i++) {
+		string[]@ f = DATA_WORDS[i].split("|");
+		if (f.length() < 9) continue;
+		Word w;
+		w.grade = parse_int(f[0]);
+		w.word = f[1];
+		w.pos = f[2];
+		w.meaning = f[3];
+		w.group = f[4];
+		w.syllables = parse_int(f[5]);
+		w.same = f[6] == "-" ? "" : f[6];
+		w.opposite = f[7] == "-" ? "" : f[7];
+		w.sentence = f[8];
+		g_words.insert_last(w);
+	}
+	for (uint i = 0; i < DATA_TRIVIA.length(); i++) {
+		string[]@ f = DATA_TRIVIA[i].split("|");
+		if (f.length() < 6) continue;
+		Trivia t;
+		t.grade = parse_int(f[0]);
+		t.question = f[1];
+		t.right = f[2];
+		t.wrong = {f[3], f[4], f[5]};
+		g_trivia.insert_last(t);
+	}
+}
+
+// The words for a grade. Easy grades borrow from the grade above when they
+// need more, and hard grades from the grade below, so every game always has
+// enough words.
+Word@[]@ words_for(int grade) {
+	Word@[] list;
+	for (uint i = 0; i < g_words.length(); i++) if (g_words[i].grade == grade) list.insert_last(g_words[i]);
+	return list;
+}
+
+Word@ any_word(int grade) {
+	Word@[]@ list = words_for(grade);
+	return list[random(0, list.length() - 1)];
+}
+
+// Lines from one of the other lists, for this grade, or the nearest grade
+// that has some.
+string[]@ rows_for(const string[]&in data, int grade) {
+	for (int d = 0; d < GRADES; d++) {
+		int[] tries = {grade - d, grade + d};
+		for (uint t = 0; t < tries.length(); t++) {
+			int g = tries[t];
+			if (g < 0 || g >= GRADES) continue;
+			string[] rows;
+			for (uint i = 0; i < data.length(); i++) {
+				int bar = data[i].find("|");
+				if (bar > 0 && parse_int(data[i].substr(0, bar)) == g) rows.insert_last(data[i].substr(bar + 1));
+			}
+			if (rows.length() > 0) return rows;
+		}
+	}
+	string[] none;
+	return none;
+}
+
+string[]@ row_fields(const string[]&in data, int grade) {
+	string[]@ rows = rows_for(data, grade);
+	return rows[random(0, rows.length() - 1)].split("|");
+}
+
+// Every word the game knows, for word ladders and hidden words.
+string[] g_all_words;
+void collect_all_words() {
+	if (g_all_words.length() > 0) return;
+	dictionary seen;
+	for (uint i = 0; i < g_words.length(); i++) add_known(seen, g_words[i].word);
+	for (uint i = 0; i < DATA_RHYMES.length(); i++) {
+		string[]@ ws = DATA_RHYMES[i].substr(DATA_RHYMES[i].find("|") + 1).split(" ");
+		for (uint k = 0; k < ws.length(); k++) add_known(seen, ws[k]);
+	}
+	string[] extra = {"bat", "bag", "big", "bit", "bus", "but", "can", "cap", "cot", "cut", "dig", "dot", "fan", "fat", "fit", "fox", "hat", "hen", "hit", "hop", "hot", "hug", "lap", "lit", "log", "man", "map", "mat", "mop", "mud", "nap", "net", "nut", "pan", "pen", "pet", "pin", "pit", "pot", "rag", "ran", "rat", "rug", "sad", "sat", "sit", "sun", "tan", "ten", "tin", "top", "tub", "van", "wet", "win", "zip", "cold", "bold", "gold", "hold", "fold", "told", "cave", "gave", "save", "wave", "game", "same", "name", "tame", "line", "fine", "mine", "pine", "rose", "nose", "hose", "pole", "hole", "mole", "lake", "bake", "make", "take", "rake", "wake", "fake", "sand", "band", "hand", "land", "lamp", "camp", "ramp", "damp", "mint", "hint", "tint", "dust", "must", "rust", "bust"};
+	for (uint i = 0; i < extra.length(); i++) add_known(seen, extra[i]);
+}
+
+void add_known(dictionary@ seen, const string&in w) {
+	string l = w.lower();
+	if (l.empty() || seen.exists(l)) return;
+	seen.set(l, true);
+	g_all_words.insert_last(l);
+}
+
+// ---- Small helpers ----
+
+const string ALPHABET = "abcdefghijklmnopqrstuvwxyz";
+const string VOWELS = "aeiou";
+
+bool is_vowel(const string&in c) { return VOWELS.find(c.lower()) >= 0; }
+
+int count_vowels(const string&in w) {
+	int n = 0;
+	for (uint i = 0; i < w.length(); i++) if (is_vowel(w.substr(i, 1))) n++;
+	return n;
+}
+
+int letters_in(const string&in w) {
+	int n = 0;
+	for (uint i = 0; i < w.length(); i++) if (ALPHABET.find(w.substr(i, 1).lower()) >= 0) n++;
+	return n;
+}
+
+// "c, a, t": a word spelled out, so the screen reader says each letter.
+string spelled(const string&in w) {
+	string s = "";
+	for (uint i = 0; i < w.length(); i++) {
+		string c = w.substr(i, 1);
+		if (c == " ") c = "space";
+		s += (i == 0 ? "" : ", ") + c;
+	}
+	return s;
+}
+
+string reversed(const string&in w) {
+	string s = "";
+	for (int i = int(w.length()) - 1; i >= 0; i--) s += w.substr(i, 1);
+	return s;
+}
+
+// How many letters are different, for words of the same length.
+int letter_changes(const string&in a, const string&in b) {
+	if (a.length() != b.length()) return 99;
+	int n = 0;
+	for (uint i = 0; i < a.length(); i++) if (a.substr(i, 1) != b.substr(i, 1)) n++;
+	return n;
+}
+
+string random_letter() {
+	int i = random(0, 25);
+	return ALPHABET.substr(i, 1);
+}
+
+string shuffled_letters(const string&in w) {
+	string[] ls;
+	for (uint i = 0; i < w.length(); i++) ls.insert_last(w.substr(i, 1));
+	for (int tries = 0; tries < 10; tries++) {
+		shuffle_strings(ls);
+		string s = join(ls, "");
+		if (s != w || w.length() < 2) return s;
+	}
+	return join(ls, "");
+}
+
+void shuffle_strings(string[]@ a) {
+	for (int i = int(a.length()) - 1; i > 0; i--) {
+		int j = random(0, i);
+		string t = a[i];
+		a[i] = a[j];
+		a[j] = t;
+	}
+}
+
+string pick(const string[]&in a) {
+	if (a.length() == 0) return "";
+	return a[random(0, a.length() - 1)];
+}
+
+// A word with one or two letters changed, for "spot the right spelling".
+string misspell(const string&in w) {
+	if (w.length() < 3) return w + w.substr(w.length() - 1);
+	int kind = random(0, 3);
+	int at = random(1, w.length() - 2);
+	string out_w;
+	if (kind == 0) out_w = w.substr(0, at) + w.substr(at + 1, 1) + w.substr(at, 1) + w.substr(at + 2); // swap two letters
+	else if (kind == 1) out_w = w.substr(0, at) + w.substr(at + 1); // drop a letter
+	else if (kind == 2) out_w = w.substr(0, at) + w.substr(at, 1) + w.substr(at); // double a letter
+	else {
+		string c = w.substr(at, 1);
+		string swap_to = is_vowel(c) ? VOWELS.substr(random(0, 4), 1) : random_letter();
+		out_w = w.substr(0, at) + swap_to + w.substr(at + 1);
+	}
+	if (out_w == w) out_w = w.substr(0, w.length() - 1) + (w.substr(w.length() - 1) == "e" ? "a" : "e");
+	return out_w;
+}
