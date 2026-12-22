@@ -1,4 +1,4 @@
-// Word Fun pictures, mouse and computer touch screens.
+// Words with Cristy & Marshall pictures, mouse and computer touch screens.
 // Everything is spoken too; the pictures are for people who can see.
 // Menus and answers can be clicked or tapped. Cristy and Marshall, the two
 // robots, stand at the bottom of the game screen.
@@ -98,7 +98,7 @@ class Screen {
 	int height = 720;
 	bool ready = false;
 	timer settle;
-	string heading = "Word Fun";
+	string heading = "Words with Cristy & Marshall";
 	string subheading = "";
 
 	void setup(game_window@ w) {

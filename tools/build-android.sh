@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds WordFun.apk with NVGT on NixOS.
+# Builds WordsWithCristyAndMarshall.apk with NVGT on NixOS.
 # Needs: the Android SDK from ~/open-world-android/android/sdk.nix, NVGT in
 # ~/Downloads/nvgt, and the signing key ~/.nvgt_android.keystore (made by
 # NVGT; keep it, or updates will not install over the old app).
@@ -23,4 +23,4 @@ nix-shell "$SDKNIX" --run '
   export LD_LIBRARY_PATH=$(nix-build "<nixpkgs>" -A dbus.lib --no-out-link)/lib:$(nix-build "<nixpkgs>" -A libarchive.lib --no-out-link)/lib
   ~/Downloads/nvgt/nvgt -c -pandroid word_fun.nvgt
 '
-ls -la WordFun.apk
+ls -la WordsWithCristyAndMarshall.apk

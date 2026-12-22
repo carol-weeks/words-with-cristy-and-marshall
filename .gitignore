@@ -1,7 +1,7 @@
 # Built programs and local test output
 *.exe
 *.zip
-WordFun/
+WordsWithCristyAndMarshall/
 dist/
 build/
 *.tar.gz

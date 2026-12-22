@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Plays Word Fun in a private test setup: its own runtime folder, home,
+# Plays Words with Cristy & Marshall in a private test setup: its own runtime folder, home,
 # D-Bus session, hidden display (Xvfb :88), silent sound server and a
 # stand-in for Linda. Nothing reaches your screen, speakers or the screen
 # reader you are using.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes src/word_data.nvgt, the words, trivia and word lists for Word Fun.
+"""Makes src/word_data.nvgt, the words, trivia and word lists for Words with Cristy & Marshall.
 
 Edit the lists below, then run:  python3 tools/make_data.py
 Grades: 0 Pre-K, 1 Kindergarten, 2 Grades 1 and 2, 3 Grades 3 to 5,

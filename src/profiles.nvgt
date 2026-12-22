@@ -1,4 +1,4 @@
-// Word Fun: players. Each player signs in with a name, and a PIN if they
+// Words with Cristy & Marshall: players. Each player signs in with a name, and a PIN if they
 // want one. Each player has their own grade, settings, unlocked levels and
 // best scores, kept in players/<name>/.
 
@@ -47,7 +47,7 @@ void load_players() {
 }
 
 void save_players() {
-	string s = "# Word Fun players: name, PIN check (tab separated)\n";
+	string s = "# Words with Cristy & Marshall players: name, PIN check (tab separated)\n";
 	for (uint i = 0; i < g_players.length(); i++) s += g_players[i].name + "\t" + g_players[i].pin_hash + "\n";
 	file_put_contents(players_path(), s);
 }

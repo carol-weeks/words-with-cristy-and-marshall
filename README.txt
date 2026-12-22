@@ -1,5 +1,5 @@
-Word Fun with Cristy and Marshall
-=================================
+Words with Cristy & Marshall
+============================
 
 40 word games for every level, from Pre-K to College, with Cristy and
 Marshall, two friendly robots. Everything is spoken, so it works with a
@@ -101,8 +101,8 @@ To play with TalkBack on, pause TalkBack first so swipes reach the game.
 
 Install on Sona or NixOS
 ------------------------
-    git clone https://github.com/jhdrummer3/word-fun
-    cd word-fun
+    git clone https://github.com/jhdrummer3/words-with-cristy-and-marshall
+    cd words-with-cristy-and-marshall
     sona/install-local.sh
 
 It appears in the Games menu. No administrator password is needed.

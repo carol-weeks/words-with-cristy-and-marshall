@@ -1,4 +1,4 @@
-// Word Fun: everything but the start. word_fun.nvgt starts the game, and
+// Words with Cristy & Marshall: everything but the start. word_fun.nvgt starts the game, and
 // tests/test_games.nvgt uses this file to check the games.
 
 #include "menu.nvgt"
@@ -10,8 +10,8 @@
 #include "word_games.nvgt"
 #include "profiles.nvgt"
 
-const string VERSION = "1.1.0";
-const string APP_NAME = "Word Fun";
+const string VERSION = "1.2.0";
+const string APP_NAME = "Words with Cristy & Marshall";
 
 string g_folder;           // where this player's scores and settings are kept
 int g_volume = 0;
@@ -216,7 +216,7 @@ void settings_menu() {
 
 void help_menu() {
 	string[] lines = {
-		APP_NAME + " with Cristy and Marshall, version " + VERSION + ": 40 word games for every level, from Pre-K to College.",
+		APP_NAME + ", version " + VERSION + ": 40 word games for every level, from Pre-K to College.",
 		"Use the Up and Down arrows to read this help one line at a time. Escape goes back.",
 		"Cristy is a pink robot who asks the questions. You hear a bright chirp when she talks. Marshall is a blue robot who cheers you on and helps. You hear a low boop when he talks.",
 		"Sign in: each player chooses their name, with a PIN if they want one. Your grade, open levels and best scores are saved for you.",
@@ -249,7 +249,7 @@ bool main_menu() {
 		menu@ m = make_menu("Main menu." + nav_hint());
 		m.intro_interrupt = false;
 		g_screen.subheading = g_player.name + ", " + grade_name(g_grade) + ". " + g_progress.summary();
-		g_screen.heading = APP_NAME + " with Cristy and Marshall";
+		g_screen.heading = APP_NAME;
 		m.add_item("Play: 40 word games", "games");
 		m.add_item("Surprise me: Cristy picks a game", "surprise");
 		m.add_item("Grade: " + grade_name(g_grade) + ". Change it", "grade");
@@ -276,7 +276,7 @@ bool main_menu() {
 			if (player_menu()) return false;
 		} else if (ch == "settings") settings_menu();
 		else if (ch == "help") help_menu();
-		g_screen.heading = APP_NAME + " with Cristy and Marshall";
+		g_screen.heading = APP_NAME;
 	}
 	return true;
 }

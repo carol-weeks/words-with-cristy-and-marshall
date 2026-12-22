@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Make every Word Fun sound: 24-bit, 48,000 Hz, stereo, uncompressed WAV.
+"""Make every Words with Cristy & Marshall sound: 24-bit, 48,000 Hz, stereo, uncompressed WAV.
 
-This began as Holiday Season Fun's sound maker; Word Fun uses the sounds
+This began as Holiday Season Fun's sound maker; Words with Cristy & Marshall uses the sounds
 in WORD_FUN below, plus Cristy's chirp and Marshall's boop.
 
 Every sound is made here from scratch (no recordings), so they are all free
@@ -871,7 +871,7 @@ def _():
     return sweep(1200, 400, 0.25, "sine", 0.05) + lowpass(noise(0.25, 0.4), 5) * env(int(RATE * 0.25), 0.05, 0.15)
 
 
-# ---- Word Fun: Cristy, Marshall and the word games ----
+# ---- Words with Cristy & Marshall: Cristy, Marshall and the word games ----
 
 @sound("cristy.wav")
 def _():
