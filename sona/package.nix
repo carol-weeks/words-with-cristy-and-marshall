@@ -19,7 +19,7 @@ in stdenv.mkDerivation {
   inherit version;
   src = if bundle != null then bundle else fetchurl {
     url = "https://github.com/jhdrummer3/word-fun/releases/download/v${version}/WordFun-Linux.tar.gz";
-    hash = lib.fakeHash;
+    hash = "sha256-KYAdsLYnL8vZQ19tQugMsWh9fpOG7VfLab4wkn2CV/E=";
   };
   sourceRoot = ".";
   nativeBuildInputs = [ makeWrapper ];
