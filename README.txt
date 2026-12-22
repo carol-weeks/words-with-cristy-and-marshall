@@ -20,7 +20,21 @@ Grades
 ------
 Choose Pre-K, Kindergarten, Grades 1 and 2, Grades 3 to 5, Middle School,
 High School, or College. The words and questions fit your grade, and every
-game has 10 levels in each grade. Pass a level to open the next one.
+game has 100 levels in each grade. Pass a level to open the next one.
+
+The 100 levels come in 10 stages of 10 levels, and each stage adds
+something new:
+1. Warm Up (levels 1 to 10): gentle questions to start.
+2. More Choices (11 to 20): more answers to choose from.
+3. Getting Tricky (21 to 30): more questions, and you need more right.
+4. Beat the Clock (31 to 40): every question has a timer.
+5. Faster Clock (41 to 50): the timer is shorter.
+6. No Hints (51 to 60): Marshall's hint key is off.
+7. Mixed Grades (61 to 70): harder words from the next grade sneak in.
+8. Word Expert (71 to 80): long rounds with tough words.
+9. Lightning Fast (81 to 90): a very short timer.
+10. Champion (91 to 100): the hardest levels of all.
+Every 10th level is Marshall's Challenge: you may miss only one.
 
 The 40 games
 ------------

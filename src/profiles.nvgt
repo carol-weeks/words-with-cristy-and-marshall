@@ -306,9 +306,9 @@ bool player_menu() {
 
 // ---- Progress: unlocked levels and best scores, per game ----
 
-// Every game has 10 levels in each grade band. A game's progress is kept
+// Every game has 100 levels in each grade band, in 10 stages (game_kit.nvgt). A game's progress is kept
 // under "game@grade", for example "trivia@3".
-const int LEVELS = 10;
+const int LEVELS = 100;
 
 class Progress {
 	dictionary data;
@@ -405,7 +405,7 @@ void progress_menu() {
 		GameInfo@ gi = g_games[i];
 		string id = gi.id + "@" + g_grade;
 		int p = g_progress.levels_passed(id);
-		m.add_item(gi.title + ": " + p + " of 10 levels passed, level " + g_progress.unlocked(id) + " open.", gi.id);
+		m.add_item(gi.title + ": " + p + " of 100 levels passed, level " + g_progress.unlocked(id) + " open.", gi.id);
 	}
 	m.add_item("Go back", "back");
 	run_menu(m);

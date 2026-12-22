@@ -1,5 +1,5 @@
 // Word Fun: the 40 word games. Each works in every grade, from Pre-K to
-// College, with 10 levels in each grade. Most are question rounds (see
+// College, with 100 levels in each grade. Most are question rounds (see
 // quiz.nvgt); Memory Match, Robot Rescue, Catch the Word and Sentence
 // Builder have their own play.
 
@@ -79,6 +79,8 @@ void remember(const string&in key) {
 
 Word@ next_word() {
 	Word@[]@ list = words_for(g_grade);
+	// In the Mixed Grades stage and later, some words come from the next grade.
+	if (mixed_grades() && g_grade < GRADES - 1 && random(1, 100) <= 30) @list = words_for(g_grade + 1);
 	Word@ w = list[random(0, list.length() - 1)];
 	for (int t = 0; t < 30 && is_recent(w.word); t++) @w = list[random(0, list.length() - 1)];
 	remember(w.word);
@@ -142,12 +144,12 @@ Q@ mk_trivia() {
 	if (list.length() == 0) for (uint i = 0; i < g_trivia.length(); i++) if (g_trivia[i].grade == g_grade) list.insert_last(g_trivia[i]);
 	Trivia@ t = list[random(0, list.length() - 1)];
 	remember(t.question);
-	return choice_q(t.question, t.right, t.wrong, g_grade == 0 ? lv_i(2, 3) : 4);
+	return choice_q(t.question, t.right, t.wrong, g_grade == 0 ? choices_n() : 4);
 }
 
 Q@ mk_define() {
 	Word@ w = next_word();
-	Q@ q = choice_q("What does the word " + w.word + " mean?", w.meaning, other_words(w.word, 6, 1), g_grade == 0 ? lv_i(2, 3) : lv_i(3, 4));
+	Q@ q = choice_q("What does the word " + w.word + " mean?", w.meaning, other_words(w.word, 6, 1), g_grade == 0 ? choices_n() : (choices_n() > 4 ? 4 : choices_n()));
 	q.short_prompt = "What does " + w.word + " mean?";
 	return q;
 }
@@ -440,7 +442,7 @@ Q@ mk_blank() {
 
 Q@ mk_typing() {
 	Word@ w = next_word();
-	int ms = int(lv_f(16000, 7000)) + int(w.word.length()) * 500;
+	int ms = int(lv_f(16000, 5000)) + int(w.word.length()) * 500;
 	if (can_type()) {
 		Q q;
 		q.prompt = "Type " + w.word + ".";
@@ -589,7 +591,7 @@ Q@ mk_pos() {
 	string[] names = {"noun, a naming word", "verb, an action word", "adjective, a describing word", "adverb, a word that tells how or where", "preposition, a word that tells where"};
 	string right = names[0];
 	for (uint i = 0; i < names.length(); i++) if (names[i].substr(0, w.pos.length()) == w.pos) right = names[i];
-	Q@ q = choice_q("What kind of word is " + w.word + "? " + w.sentence.replace("___", w.word, true), right, names, g_grade == 0 ? 2 : lv_i(3, 4));
+	Q@ q = choice_q("What kind of word is " + w.word + "? " + w.sentence.replace("___", w.word, true), right, names, g_grade == 0 ? 2 : (choices_n() > 4 ? 4 : choices_n()));
 	return q;
 }
 
@@ -680,16 +682,18 @@ void play_game(const string&in id) {
 	while (true) {
 		string pid = id + "@" + g_grade;
 		int open = g_progress.unlocked(pid);
-		menu@ m = make_menu(title + ", " + grade_name(g_grade) + ". " + g_progress.levels_passed(pid) + " of 10 levels passed. Choose a level." + nav_hint());
+		menu@ m = make_menu(title + ", " + grade_name(g_grade) + ". " + g_progress.levels_passed(pid) + " of 100 levels passed. Choose a level." + nav_hint());
 		for (int l = 1; l <= open; l++) {
 			string t = "Level " + l;
+			if (l % 10 == 1) t += ", stage " + ((l - 1) / 10 + 1) + ", " + stage_names[(l - 1) / 10];
+			if (l % 10 == 0) t += ", Marshall's Challenge";
 			if (g_progress.passed(pid, l)) t += ", passed";
 			else if (l == open) t += ", new";
 			int b = g_progress.best(pid, l);
 			if (b > 0) t += ", best " + b;
 			m.add_item(t, "" + l);
 		}
-		if (open < LEVELS) m.add_item("Levels " + (open + 1) + " to 10 are locked. Pass level " + open + " to open the next.", "locked");
+		if (open < LEVELS) m.add_item("Levels " + (open + 1) + " to 100 are locked. Pass level " + open + " to open the next.", "locked");
 		m.add_item("How to play " + title, "how");
 		m.add_item("Go back", "back");
 		m.set_focused_item(open - 1, false);
@@ -725,11 +729,12 @@ void play_game(const string&in id) {
 // ==== Word Memory Match ====
 
 void game_memory(GameInfo@ gi) {
-	int pairs = lv_i(3, g_grade == 0 ? 6 : 10);
+	int pairs = lv_i(3, g_grade == 0 ? 8 : 12);
 	int cards = pairs * 2;
 	int cols = cards <= 12 ? 4 : 5;
 	int rows = (cards + cols - 1) / cols;
-	int limit = int(float(pairs) * lv_f(3.2, 2.0)) + 2;
+	int limit = int(float(pairs) * lv_f(3.2, 1.9)) + 2;
+	if (boss_level()) limit = int(float(pairs) * lv_f(2.6, 1.7)) + 1;
 	string how = "Word cards are face down in " + rows + " rows of " + cols + ". Use the arrows to move from card to card, and Enter to turn one over: Cristy reads its word. Turn over two cards each turn. If the words match, they stay up. If not, they turn back over, so remember where they were! S says how many pairs and turns, Escape pauses.";
 	if (!game_intro(gi.title, how, "match all " + pairs + " pairs in " + limit + " turns or fewer")) return;
 	Word@[]@ list = words_for(g_grade);
@@ -828,8 +833,8 @@ void game_memory(GameInfo@ gi) {
 // Enter to guess it. R says the word so far, M says the meaning.
 
 void game_rescue(GameInfo@ gi) {
-	int words = lv_i(2, 4);
-	int slips = lv_i(8, 5);
+	int words = lv_i(2, 6);
+	int slips = lv_i(8, 4);
 	string how = "Marshall is hanging from a rope over a pool of jelly! Guess the letters of the secret word. Type a letter, or use Up and Down to pick a letter and Enter to guess it. Each wrong letter makes the rope slip. F2 says the word so far, F3 gives the meaning as a clue, F4 says the letters you already guessed, and F5 says the score. Rescue Marshall before the rope slips " + slips + " times!";
 	if (!game_intro(gi.title, how, "save Marshall in all " + words + " words, with no more than " + slips + " slips in each")) return;
 	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
@@ -935,8 +940,8 @@ void game_catch(GameInfo@ gi) {
 		if (list[i].group == group) yes.insert_last(list[i].word);
 		else no.insert_last(list[i].word);
 	}
-	int count = lv_i(10, 18);
-	int window = int(lv_f(2800, 1300));
+	int count = lv_i(10, 25);
+	int window = int(lv_f(2800, 1000));
 	int targets = count * 4 / 10;
 	int need = int(float(targets) * lv_f(0.6, 0.9) + 0.99);
 	string how = "Words fly past from left to right. Press Enter or Space to catch a word that is " + group_words(group) + ". Let the other words fly by! Catching a wrong word costs a point.";
@@ -1034,8 +1039,9 @@ void game_scramble(GameInfo@ gi) {
 
 void game_speed(GameInfo@ gi) {
 	const int TOTAL = 60000;
-	int need = lv_i(4, 10);
-	if (g_grade == 0) need = lv_i(3, 7);
+	int need = lv_i(4, 14);
+	if (g_grade == 0) need = lv_i(3, 9);
+	if (boss_level()) need += 1;
 	if (!game_intro(gi.title, gi.how + keys_help(), "get " + need + " right in one minute")) return;
 	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
 	g_right = 0;

@@ -50,10 +50,16 @@ void main() {
 	}
 	QMaker@[] makers = {@mk_trivia, @mk_define, @mk_whatword, @mk_spell, @mk_mixup, @mk_missing, @mk_unscramble, @mk_firstletter, @mk_lastletter, @mk_rhyme, @mk_synonym, @mk_opposite, @mk_oddone, @mk_category, @mk_count, @mk_syllable, @mk_vowels, @mk_abc, @mk_chain, @mk_compound, @mk_plural, @mk_past, @mk_blank, @mk_typing, @mk_backwards, @mk_hidden, @mk_ladder, @mk_truefalse, @mk_homophone, @mk_prefix, @mk_suffix, @mk_longest, @mk_any, @mk_clues, @mk_pos, @mk_spelledout};
 	string[] names = {"trivia", "define", "whatword", "spell", "mixup", "missing", "unscramble", "firstletter", "lastletter", "rhyme", "synonym", "opposite", "oddone", "category", "count", "syllable", "vowels", "abc", "chain", "compound", "plural", "past", "blank", "typing", "backwards", "hidden", "ladder", "truefalse", "homophone", "prefix", "suffix", "longest", "speed", "clues", "pos", "spelledout"};
+	check(LEVELS == 100, "100 levels");
+	g_level = 1; check(stage() == 0 && !timed_level() && !hints_off(), "level 1 is Warm Up");
+	g_level = 31; check(stage() == 3 && timed_level() && question_ms(false) > 0, "level 31 has a timer");
+	g_level = 55; check(hints_off(), "level 55 has no hints");
+	g_level = 70; check(boss_level() && mixed_grades(), "level 70 is a challenge with mixed grades");
+	g_level = 100; check(stage() == 9 && question_ms(false) >= 8000, "level 100 is Champion with a fair timer");
 	int made = 0;
 	for (int g = 0; g < GRADES; g++) {
 		g_grade = g;
-		for (int l = 1; l <= LEVELS; l += 3) {
+		for (int l = 1; l <= LEVELS; l += 9) {
 			g_level = l;
 			for (uint m = 0; m < makers.length(); m++) {
 				g_recent.resize(0);

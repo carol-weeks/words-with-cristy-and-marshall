@@ -43,9 +43,10 @@ funcdef Q@ QMaker();
 
 // How many answers to choose from: 2 or 3 for Pre-K, more in later grades and levels.
 int choices_n() {
-	if (g_grade == 0) return lv_i(2, 3);
-	if (g_grade >= 4) return lv_i(3, 5);
-	return lv_i(3, 4);
+	if (g_grade == 0) return g_level <= 10 ? 2 : 3;
+	int n = g_level <= 10 ? 3 : 4;
+	if (g_grade >= 4 && g_level > 40) n = 5;
+	return n;
 }
 
 // Makes a question from the right answer and some wrong ones. Wrong answers
@@ -171,7 +172,8 @@ int ask(Q@ q, const string&in score) {
 			say(all, true);
 		}
 		if (key_pressed(KEY_H)) {
-			if (q.choices.length() <= 2) marshall("Marshall says: Only two left. You can do it!");
+			if (hints_off()) marshall("Marshall says: No hints in this stage. I believe in you!");
+			else if (q.choices.length() <= 2) marshall("Marshall says: Only two left. You can do it!");
 			else {
 				int drop = -1;
 				for (int k = int(q.choices.length()) - 1; k >= 0; k--) if (k != q.answer) { drop = k; break; }
@@ -268,10 +270,12 @@ int ask_typed_inner(Q@ q, const string&in score, const string&in say_again) {
 }
 
 // A whole level of questions. The maker makes each question. Most levels
-// have 6 to 10 questions, and you need a bit more right in later levels.
+// have 6 to 15 questions, and you need a bit more right in later levels.
+// Marshall's Challenge levels (every 10th) let you miss only one.
 void run_quiz(GameInfo@ gi, QMaker@ maker, int typed_mode = 0) {
-	int count = lv_i(6, 10);
-	int need = int(float(count) * lv_f(0.6, 0.85) + 0.99);
+	int count = lv_i(6, 15);
+	int need = int(float(count) * lv_f(0.6, 0.9) + 0.99);
+	if (boss_level()) need = count - 1;
 	if (!game_intro(gi.title, gi.how + keys_help(), "get " + need + " of " + count + " right")) return;
 	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
 	g_right = 0;
@@ -279,6 +283,7 @@ void run_quiz(GameInfo@ gi, QMaker@ maker, int typed_mode = 0) {
 	for (int i = 0; i < count; i++) {
 		g_status = g_right + " right out of " + g_asked + ". Question " + (i + 1) + " of " + count + ".";
 		Q@ q = maker();
+		if (q.time_ms == 0) q.time_ms = question_ms(!q.typed.empty());
 		string score = "Question " + (i + 1) + " of " + count + ". " + g_right + " right.";
 		int r = q.typed.empty() ? ask(q, score) : ask_typed(q, score, q.after.empty() ? q.typed : q.prompt);
 		if (r < 0) break;

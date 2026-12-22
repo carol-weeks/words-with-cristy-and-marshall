@@ -10,7 +10,7 @@
 #include "word_games.nvgt"
 #include "profiles.nvgt"
 
-const string VERSION = "1.0.0";
+const string VERSION = "1.1.0";
 const string APP_NAME = "Word Fun";
 
 string g_folder;           // where this player's scores and settings are kept
@@ -118,7 +118,7 @@ string[] grade_about = {
 };
 
 void grade_menu() {
-	menu@ m = make_menu("Choose your grade. Every game has its own 10 levels in each grade." + nav_hint());
+	menu@ m = make_menu("Choose your grade. Every game has its own 100 levels in each grade." + nav_hint());
 	for (int g = 0; g < GRADES; g++) m.add_item(grade_about[g] + (g == g_grade ? " Chosen now." : ""), "" + g);
 	m.set_focused_item(g_grade, false);
 	m.focus_first_item = false;
@@ -139,7 +139,7 @@ void games_menu() {
 		menu@ m = make_menu("40 word games, " + grade_name(g_grade) + ". The first three are Word Trivia, Word Memory Match and Definition Match." + nav_hint());
 		for (uint i = 0; i < g_games.length(); i++) {
 			string pid = g_games[i].id + "@" + g_grade;
-			m.add_item((i + 1) + ". " + g_games[i].title + ", " + g_progress.levels_passed(pid) + " of 10 passed", g_games[i].id);
+			m.add_item((i + 1) + ". " + g_games[i].title + ", " + g_progress.levels_passed(pid) + " of 100 passed", g_games[i].id);
 		}
 		m.add_item("Go back", "back");
 		m.set_focused_item(focus, false);
@@ -220,7 +220,7 @@ void help_menu() {
 		"Use the Up and Down arrows to read this help one line at a time. Escape goes back.",
 		"Cristy is a pink robot who asks the questions. You hear a bright chirp when she talks. Marshall is a blue robot who cheers you on and helps. You hear a low boop when he talks.",
 		"Sign in: each player chooses their name, with a PIN if they want one. Your grade, open levels and best scores are saved for you.",
-		"Grade: choose Pre-K, Kindergarten, Grades 1 and 2, Grades 3 to 5, Middle School, High School, or College. The words and questions fit your grade. Each game has 10 levels in each grade.",
+		"Grade: choose Pre-K, Kindergarten, Grades 1 and 2, Grades 3 to 5, Middle School, High School, or College. The words and questions fit your grade. Each game has 100 levels in each grade, in 10 stages of 10: Warm Up, More Choices, Getting Tricky, Beat the Clock (each question has a timer), Faster Clock, No Hints, Mixed Grades (harder words sneak in), Word Expert, Lightning Fast, and Champion. Every 10th level is Marshall's Challenge, where you may miss only one.",
 		"In most games, Cristy asks a question. Use Up and Down to hear the answers, and Enter to choose. Number keys 1 to 9 choose straight away. R reads the question again. A reads all the answers. H asks Marshall for a hint: he takes away one wrong answer. S says your score. Escape pauses.",
 		"Typing games: in Spelling Bee, Unscramble and Typing Race you type the word, then press Enter. Up arrow spells what you typed, Down arrow says the word again, Backspace deletes, and F5 says your score. On a phone, and in Pre-K and Kindergarten, you choose the right spelling instead.",
 		"Word Memory Match: move with the arrows, Enter turns a card over and Cristy reads its word. Find all the pairs before you run out of turns.",

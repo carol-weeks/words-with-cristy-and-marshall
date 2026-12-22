@@ -145,20 +145,56 @@ float spot_pan(int spot, int spots) {
 }
 
 // ---- Levels ----
-// Every game has 10 levels in each grade band. Level 1 is gentle; each level
-// is a little longer or trickier, and level 10 is the hardest. Pass a level
-// to open the next one. Progress is saved for the player who is signed in.
+// Every game has 100 levels in each grade band, in 10 stages of 10 levels.
+// Each stage adds something new (see stage_names), and every 10th level is
+// Marshall's Challenge, where you may miss only one. Pass a level to open
+// the next one. Progress is saved for the player who is signed in.
+
+string[] stage_names = {"Warm Up", "More Choices", "Getting Tricky", "Beat the Clock", "Faster Clock", "No Hints", "Mixed Grades", "Word Expert", "Lightning Fast", "Champion"};
+string[] stage_about = {
+	"Warm Up: gentle questions to get started.",
+	"More Choices: more answers to choose from.",
+	"Getting Tricky: more questions, and you need more right.",
+	"Beat the Clock: every question has a timer.",
+	"Faster Clock: the timer is shorter.",
+	"No Hints: Marshall's hint key is off. You can do it on your own!",
+	"Mixed Grades: some harder words from the next grade sneak in.",
+	"Word Expert: long rounds with tough words.",
+	"Lightning Fast: a very short timer.",
+	"Champion: the hardest levels of all."
+};
+
+int stage() { return (g_level - 1) / 10; }
+bool boss_level() { return g_level % 10 == 0; }
+bool timed_level() { return g_level > 30; }
+bool hints_off() { return g_level > 50; }
+bool mixed_grades() { return g_level > 60; }
+
+// Time for each question in timed stages, in milliseconds.
+int question_ms(bool typed) {
+	if (!timed_level()) return 0;
+	int ms = int(lv_f(30000, 8000));
+	if (typed) ms += 8000;
+	if (g_grade <= 1) ms += 8000;
+	return ms;
+}
+
+string stage_text() {
+	string s = "Stage " + (stage() + 1) + ", " + stage_about[stage()];
+	if (boss_level()) s += " This is Marshall's Challenge!";
+	return s;
+}
 
 int g_level = 1;
 
-// 0.0 at level 1, 1.0 at level 10.
+// 0.0 at level 1, 1.0 at level 100.
 float lv() { return float(g_level - 1) / float(LEVELS - 1); }
 int lv_i(int a, int b) { return a + int(float(b - a) * lv() + 0.5); }
 float lv_f(float a, float b) { return a + (b - a) * lv(); }
 
 // Says the level's goal, offers Start. Returns false if the player went back.
 bool game_intro(const string&in title, const string&in how, const string&in goal) {
-	string head = title + ", level " + g_level + ". Goal: " + goal + ".";
+	string head = title + ", level " + g_level + ". " + stage_text() + " Goal: " + goal + ".";
 	bool first_time = g_progress.get("played." + g_current_game) == 0;
 	string spoken = first_time ? head + " " + how : head;
 	while (true) {
@@ -207,8 +243,11 @@ void level_end(const string&in title, int score, const string&in unit, bool pass
 	msg += "You got " + score + " " + (score == 1 ? one_of(unit) : unit) + ".";
 	if (passed) {
 		msg += " Level " + g_level + " passed!";
-		if (g_level < LEVELS) msg += " Level " + (g_level + 1) + " is open.";
-		else msg += " You beat all 10 levels in " + grade_name(g_grade) + "!";
+		if (g_level < LEVELS) {
+			msg += " Level " + (g_level + 1) + " is open.";
+			if (g_level % 10 == 0) msg += " A new stage begins: " + stage_names[g_level / 10] + "!";
+		}
+		else msg += " You beat all 100 levels in " + grade_name(g_grade) + "! You are a word champion!";
 		sfx("new_best");
 		msg += " " + pick(marshall_cheers);
 	} else {
