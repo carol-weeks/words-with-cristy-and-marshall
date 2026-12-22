@@ -1,0 +1,1464 @@
+// Words with Cristy & Marshall: games 41 to 100. Like the first 40, each
+// works in every grade with 100 levels. Most are question rounds; Silly
+// Story Maker, Letter Tiles, ABC Sorter, the memory games, the catching
+// games, the one-minute rounds, Word Tower, Three Strikes, Hot Potato, Beat
+// Marshall and Word Recall have their own play.
+
+void add_more_games() {
+	if (g_games.length() > 40) return;
+	GameInfo@[] more = {
+		GameInfo("silly", "Silly Story Maker", "Cristy asks you for words, like an animal, a food or an action word, but she does not tell you the story! Then she reads the silly story with your words in it. Type a word, or use Up and Down to hear Marshall's ideas and Enter to choose one.", 0xFF6F00),
+		GameInfo("vowelconsonant", "Vowel or Consonant", "Is the first letter of the word a vowel or a consonant? The vowels are a, e, i, o and u.", 0x7CB342),
+		GameInfo("middle", "Middle Letter", "What letter is right in the middle of the word?", 0x5C6BC0),
+		GameInfo("tiles", "Letter Tiles", "The letters of a word are mixed up like tiles. Choose them one at a time, in order, to build the word.", 0xF4511E),
+		GameInfo("position", "Letter Spot", "Cristy asks for one letter in a word, like the third letter. Which letter is it?", 0x00897B),
+		GameInfo("double", "Double Trouble", "Find the word with the same letter twice in a row, like the two p's in apple.", 0xD81B60),
+		GameInfo("proper", "Proper Noun Picker", "A proper noun is the name of one special person, place or thing, like Texas or Monday. Find the proper noun.", 0x3949AB),
+		GameInfo("nextletter", "Letter After", "Which letter comes right after this one in the alphabet?", 0x43A047),
+		GameInfo("prevletter", "Letter Before", "Which letter comes right before this one in the alphabet?", 0xFB8C00),
+		GameInfo("alphagap", "Alphabet Gap", "One letter is missing from a piece of the alphabet. Which one?", 0x8E24AA),
+		GameInfo("consonants", "Consonant Count", "How many consonants, the letters that are not vowels, are in the word?", 0x6D4C41),
+		GameInfo("startvowel", "Vowel Starter", "Find the word that starts with a vowel.", 0x00ACC1),
+		GameInfo("samefirst", "Same First Letter", "Find the word that starts with the same letter.", 0xC0CA33),
+		GameInfo("samelast", "Same Last Letter", "Find the word that ends with the same letter.", 0x7E57C2),
+		GameInfo("abclast", "ABC Last", "Which word comes last in ABC order?", 0x26A69A),
+		GameInfo("abcsort", "ABC Sorter", "Put the words in ABC order: choose the first, then the next, and so on.", 0x1E88E5),
+		GameInfo("exactlength", "Exact Length", "Find the word with exactly this many letters.", 0xEF6C00),
+		GameInfo("mostvowels", "Most Vowels", "Which word has the most vowels?", 0x9CCC65),
+		GameInfo("anagram", "Anagram Match", "Find the word made of the same letters, like listen and silent.", 0xAD1457),
+		GameInfo("sentencecount", "Count the Words", "How many words are in the sentence?", 0x546E7A),
+		GameInfo("punctuation", "Punctuation Picker", "Which mark goes at the end of the sentence: a period, a question mark, or an exclamation mark?", 0x0277BD),
+		GameInfo("sameoropp", "Same or Opposite", "Do the two words mean the same thing, or the opposite?", 0xE53935),
+		GameInfo("opppair", "Opposite Pairs", "Which pair of words are opposites?", 0xF06292),
+		GameInfo("synpair", "Synonym Pairs", "Which pair of words mean the same?", 0x5E35B1),
+		GameInfo("riddle", "Riddle Me This", "Cristy tells a word riddle. Which word is it?", 0xFFB300),
+		GameInfo("usage", "Use It Right", "Which sentence uses the word the right way?", 0x2E7D32),
+		GameInfo("spy", "Sentence Spy", "Find the naming word, action word or describing word hiding in the sentence.", 0x37474F),
+		GameInfo("belongs", "Group Builder", "Two words go together. Find the word that belongs with them.", 0x8D6E63),
+		GameInfo("compsplit", "Compound Split", "Which two words make up the big word?", 0xFDD835),
+		GameInfo("compfind", "Compound Finder", "Find the compound word, the one made of two smaller words.", 0xFFCA28),
+		GameInfo("prefixbuild", "Prefix Builder", "Add the beginning to the word. What new word do you make?", 0x3F51B5),
+		GameInfo("suffixbuild", "Suffix Builder", "Add the ending to the word. What new word do you make?", 0x00838F),
+		GameInfo("singular", "One of Many", "Here is a word for many. What is the word for just one?", 0x795548),
+		GameInfo("present", "Back to Today", "Here is a word for yesterday. What is the word for today?", 0x4527A0),
+		GameInfo("rhymeodd", "Rhyme Odd One Out", "Three words rhyme. Find the one that does not.", 0xBA68C8),
+		GameInfo("sylfind", "Syllable Finder", "Find the word with this many syllables, or beats.", 0xFFA000),
+		GameInfo("mostsyl", "Most Syllables", "Which word has the most syllables, or beats?", 0xFF7043),
+		GameInfo("morelet", "More Letters", "Two words. Which one has more letters?", 0x29B6F6),
+		GameInfo("spellback", "Spell It Backwards", "Spell the word backwards, from the last letter to the first.", 0x66BB6A),
+		GameInfo("mystery", "Mystery Word", "Cristy tells you the first letter, the last letter and how long the word is. Which word is it?", 0x455A64),
+		GameInfo("lettertimes", "Letter Counter", "How many times is the letter in the word?", 0x26C6DA),
+		GameInfo("finish", "Finish the Word", "Cristy says the first letters of a word. Which word is she starting?", 0xEC407A),
+		GameInfo("startswith", "Word Starts", "Find the word that starts with these letters.", 0x9575CD),
+		GameInfo("endswith", "Word Endings", "Find the word that ends with these letters.", 0x4DB6AC),
+		GameInfo("wordmath", "Word Math", "Take a word, change one letter, and see what word you make.", 0xF57C00),
+		GameInfo("copycat", "Copy Cat", "Cristy spells a word one letter at a time. Type the word she spelled. On a phone, or in the first grades, choose it.", 0xE91E63),
+		GameInfo("sentencetype", "Sentence Typing", "Type the whole sentence Cristy says. On a phone, or in the first grades, choose the sentence that is spelled right.", 0xBF360C),
+		GameInfo("rhymememory", "Rhyme Memory", "Cards are face down. Find pairs of words that rhyme.", 0xAB47BC),
+		GameInfo("oppmemory", "Opposite Memory", "Cards are face down. Find pairs of words that are opposites.", 0xEF5350),
+		GameInfo("recall", "Word Recall", "Cristy says a list of words. Listen closely, then answer a question about the list.", 0x00695C),
+		GameInfo("catchrhyme", "Catch the Rhyme", "Words fly past! Catch only the words that rhyme with Cristy's word.", 0x6A1B9A),
+		GameInfo("catchletter", "Catch the Letter", "Words fly past! Catch only the words that start with Cristy's letter.", 0x00796B),
+		GameInfo("catchaction", "Catch the Action", "Words fly past! Catch only the action words, the verbs.", 0xC62828),
+		GameInfo("cristysays", "Cristy Says", "Cristy and Marshall both say words. Press Enter only when Cristy says a word, and never when Marshall does! Listen for Cristy's chirp and Marshall's boop.", 0xF48FB1),
+		GameInfo("spelllight", "Spelling Lightning", "Choose the right spelling of as many words as you can in one minute!", 0xFFD600),
+		GameInfo("meaninglight", "Meaning Lightning", "Match as many words to their meanings as you can in one minute!", 0xFFAB00),
+		GameInfo("tower", "Word Tower", "Every right answer adds a block to your tower. How high can you build before one wrong answer knocks it over?", 0x8D6E63),
+		GameInfo("strikes", "Three Strikes", "Keep answering! Three wrong answers and you are out.", 0x424242),
+		GameInfo("hotpotato", "Hot Potato", "Marshall tosses you a hot potato with a word question. Answer before it burns! Each pass, the potato gets hotter and the time gets shorter.", 0xE65100),
+		GameInfo("beatmarshall", "Beat Marshall", "You and Marshall take turns answering word questions. Get more right than Marshall to win!", 0x1565C0)
+	};
+	for (uint i = 0; i < more.length(); i++) g_games.insert_last(more[i]);
+}
+
+// ---- Helpers ----
+
+string[]@ grade_word_list() {
+	string[] out_w;
+	Word@[]@ list = words_for(g_grade);
+	for (uint i = 0; i < list.length(); i++) out_w.insert_last(list[i].word);
+	return out_w;
+}
+
+// Words to choose from for "find the word that..." questions: this grade's
+// words first, then every word the game knows.
+string[]@ pool_words() {
+	string[]@ p = grade_word_list();
+	return p;
+}
+
+string a_or_an(const string&in w) {
+	return is_vowel(w.substr(0, 1)) ? "an " + w : "a " + w;
+}
+
+int count_letter(const string&in w, const string&in l) {
+	int n = 0;
+	for (uint i = 0; i < w.length(); i++) if (w.substr(i, 1) == l) n++;
+	return n;
+}
+
+bool has_double(const string&in w) {
+	for (uint i = 1; i < w.length(); i++) if (w.substr(i, 1) == w.substr(i - 1, 1) && ALPHABET.find(w.substr(i, 1)) >= 0) return true;
+	return false;
+}
+
+string ordinal(int n) {
+	string[] o = {"first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth"};
+	if (n >= 1 && n <= int(o.length())) return o[n - 1];
+	return "number " + n;
+}
+
+// A word list where exactly one word passes a test, the rest fail.
+// mode: what the test is. Returns null when it could not find one.
+Q@ one_that(const string&in prompt, string[]@ yes, string[]@ no, const string&in after = "") {
+	if (yes.length() == 0 || no.length() < 2) return mk_firstletter();
+	Q@ q = choice_q(prompt, yes[random(0, yes.length() - 1)], no);
+	q.after = after;
+	return q;
+}
+
+string clean_words(const string&in s) {
+	string out_s = "";
+	string lower = s.lower();
+	for (uint i = 0; i < lower.length(); i++) {
+		string c = lower.substr(i, 1);
+		if (ALPHABET.find(c) >= 0 || c == " " || (c >= "0" && c <= "9")) out_s += c;
+	}
+	while (out_s.find("  ") >= 0) out_s = out_s.replace("  ", " ", true);
+	return out_s.trim_whitespace();
+}
+
+// ---- Question makers, games 41 to 100 ----
+
+Q@ mk_vowelconsonant() {
+	Word@ w = next_word();
+	string l = w.word.substr(0, 1);
+	string[] wr = {is_vowel(l) ? "Consonant" : "Vowel"};
+	Q@ q = choice_q("Is the first letter of " + w.word + ", " + l + ", a vowel or a consonant?", is_vowel(l) ? "Vowel" : "Consonant", wr, 2);
+	q.choices = {"Vowel", "Consonant"};
+	q.answer = is_vowel(l) ? 0 : 1;
+	q.after = "The vowels are a, e, i, o and u.";
+	return q;
+}
+
+Q@ mk_middle() {
+	string w = "";
+	string[]@ list = grade_word_list();
+	for (int t = 0; t < 200 && w.empty(); t++) {
+		string c = t < 100 ? list[random(0, list.length() - 1)] : g_all_words[random(0, g_all_words.length() - 1)];
+		if (c.length() >= 3 && c.length() % 2 == 1 && !is_recent(c)) w = c;
+	}
+	if (w.empty()) w = "cat";
+	remember(w);
+	string mid = w.substr(w.length() / 2, 1);
+	Q@ q = choice_q("What is the middle letter of " + w + "? " + spelled(w) + ".", mid.upper(), letter_wrongs(mid));
+	return q;
+}
+
+Q@ mk_position() {
+	Word@ w = next_word();
+	for (int t = 0; t < 10 && w.word.length() < 3; t++) @w = next_word();
+	int n = random(1, w.word.length());
+	string l = w.word.substr(n - 1, 1);
+	string[] wr;
+	string[]@ cand = letter_wrongs(l);
+	for (uint i = 0; i < cand.length(); i++) wr.insert_last(cand[i]);
+	// Other letters of the same word make good wrong answers.
+	for (uint i = 0; i < w.word.length(); i++) if (w.word.substr(i, 1) != l) wr.insert_at(0, w.word.substr(i, 1).upper());
+	Q@ q = choice_q("What is the " + ordinal(n) + " letter in " + w.word + "?", l.upper(), wr);
+	q.after = spelled(w.word) + ".";
+	return q;
+}
+
+Q@ mk_double() {
+	string[] yes;
+	string[] no;
+	string[]@ list = grade_word_list();
+	for (uint i = 0; i < list.length(); i++) { if (has_double(list[i])) yes.insert_last(list[i]); else no.insert_last(list[i]); }
+	if (yes.length() == 0) for (uint i = 0; i < g_all_words.length(); i++) if (has_double(g_all_words[i])) yes.insert_last(g_all_words[i]);
+	Q@ q = one_that("Which word has the same letter twice in a row?", yes, no);
+	for (uint i = 0; i < q.choices.length(); i++) q.choices[i] = q.choices[i] + ", " + spelled(q.choices[i]);
+	return q;
+}
+
+Q@ mk_proper() {
+	string[] yes = DATA_PROPER;
+	string[] no = DATA_COMMON;
+	return one_that("Which word is a proper noun, the name of one special person, place or thing?", yes, no, "Proper nouns start with a capital letter.");
+}
+
+Q@ mk_nextletter() {
+	int i = random(0, 24);
+	string l = ALPHABET.substr(i, 1);
+	string r = ALPHABET.substr(i + 1, 1);
+	string[] wr;
+	if (i > 0) wr.insert_last(ALPHABET.substr(i - 1, 1).upper());
+	if (i < 24) wr.insert_last(ALPHABET.substr(i + 2, 1).upper());
+	string[]@ more = letter_wrongs(r);
+	for (uint k = 0; k < more.length(); k++) if (more[k] != l.upper()) wr.insert_last(more[k]);
+	return choice_q("Which letter comes right after " + l.upper() + "?", r.upper(), wr);
+}
+
+Q@ mk_prevletter() {
+	int i = random(1, 25);
+	string l = ALPHABET.substr(i, 1);
+	string r = ALPHABET.substr(i - 1, 1);
+	string[] wr;
+	if (i < 25) wr.insert_last(ALPHABET.substr(i + 1, 1).upper());
+	if (i > 1) wr.insert_last(ALPHABET.substr(i - 2, 1).upper());
+	string[]@ more = letter_wrongs(r);
+	for (uint k = 0; k < more.length(); k++) if (more[k] != l.upper()) wr.insert_last(more[k]);
+	return choice_q("Which letter comes right before " + l.upper() + "?", r.upper(), wr);
+}
+
+Q@ mk_alphagap() {
+	int start = random(0, 21);
+	int gap = start + random(1, 3);
+	string spoken = "";
+	for (int i = start; i < start + 5; i++) spoken += (i == start ? "" : ", ") + (i == gap ? "blank" : ALPHABET.substr(i, 1).upper());
+	string r = ALPHABET.substr(gap, 1);
+	string[]@ wr = letter_wrongs(r);
+	string[] ok;
+	for (uint k = 0; k < wr.length(); k++) {
+		int at = ALPHABET.find(wr[k].lower());
+		if (at < start || at >= start + 5) ok.insert_last(wr[k]);
+	}
+	return choice_q("Which letter is missing? " + spoken + ".", r.upper(), ok);
+}
+
+Q@ mk_consonants() {
+	Word@ w = next_word();
+	int n = letters_in(w.word) - count_vowels(w.word);
+	Q@ q = choice_q("How many consonants are in " + w.word + "? Consonants are the letters that are not vowels.", "" + n, number_wrongs(n, 0));
+	q.after = spelled(w.word) + ".";
+	return q;
+}
+
+Q@ mk_startvowel() {
+	string[] yes;
+	string[] no;
+	string[]@ list = grade_word_list();
+	for (uint i = 0; i < list.length(); i++) { if (is_vowel(list[i].substr(0, 1))) yes.insert_last(list[i]); else no.insert_last(list[i]); }
+	if (yes.length() == 0) for (uint i = 0; i < g_all_words.length(); i++) if (is_vowel(g_all_words[i].substr(0, 1))) yes.insert_last(g_all_words[i]);
+	return one_that("Which word starts with a vowel?", yes, no);
+}
+
+Q@ same_end_q(bool first) {
+	for (int t = 0; t < 50; t++) {
+		Word@ w = next_word();
+		string l = first ? w.word.substr(0, 1) : w.word.substr(w.word.length() - 1, 1);
+		string[] yes;
+		string[] no;
+		string[]@ list = grade_word_list();
+		for (uint i = 0; i < list.length(); i++) {
+			if (list[i] == w.word) continue;
+			string e = first ? list[i].substr(0, 1) : list[i].substr(list[i].length() - 1, 1);
+			{ if (e == l) yes.insert_last(list[i]); else no.insert_last(list[i]); }
+		}
+		if (yes.length() == 0) {
+			for (uint i = 0; i < g_all_words.length(); i++) {
+				string c = g_all_words[i];
+				if (c != w.word && (first ? c.substr(0, 1) : c.substr(c.length() - 1, 1)) == l) yes.insert_last(c);
+			}
+		}
+		if (yes.length() == 0) continue;
+		return one_that("Which word " + (first ? "starts" : "ends") + " with the same letter as " + w.word + "?", yes, no, w.word + (first ? " starts" : " ends") + " with " + l + ".");
+	}
+	return mk_firstletter();
+}
+
+Q@ mk_samefirst() { return same_end_q(true); }
+Q@ mk_samelast() { return same_end_q(false); }
+
+Q@ mk_abclast() {
+	string[] ws;
+	int n = choices_n();
+	string[]@ list = grade_word_list();
+	while (int(ws.length()) < n) {
+		string c = list[random(0, list.length() - 1)];
+		if (ws.find(c) < 0) ws.insert_last(c);
+	}
+	string last = ws[0];
+	for (uint i = 1; i < ws.length(); i++) if (ws[i].lower() > last.lower()) last = ws[i];
+	string[] wr;
+	for (uint i = 0; i < ws.length(); i++) if (ws[i] != last) wr.insert_last(ws[i]);
+	return choice_q("Which word comes last in ABC order?", last, wr, n);
+}
+
+Q@ mk_exactlength() {
+	Word@ w = next_word();
+	int n = letters_in(w.word);
+	string[] no;
+	string[]@ list = grade_word_list();
+	for (uint i = 0; i < list.length(); i++) if (letters_in(list[i]) != n) no.insert_last(list[i]);
+	string[] yes = {w.word};
+	Q@ q = one_that("Which word has exactly " + n + " letters?", yes, no, spelled(w.word) + ".");
+	return q;
+}
+
+Q@ mk_mostvowels() {
+	string[]@ list = grade_word_list();
+	for (int t = 0; t < 60; t++) {
+		string[] ws;
+		int n = choices_n();
+		while (int(ws.length()) < n) {
+			string c = list[random(0, list.length() - 1)];
+			if (ws.find(c) < 0) ws.insert_last(c);
+		}
+		string best = ws[0];
+		for (uint i = 1; i < ws.length(); i++) if (count_vowels(ws[i]) > count_vowels(best)) best = ws[i];
+		int ties = 0;
+		for (uint i = 0; i < ws.length(); i++) if (count_vowels(ws[i]) == count_vowels(best)) ties++;
+		if (ties > 1) continue;
+		string[] wr;
+		for (uint i = 0; i < ws.length(); i++) if (ws[i] != best) wr.insert_last(ws[i]);
+		Q@ q = choice_q("Which word has the most vowels?", best, wr, n);
+		q.after = best + " has " + count_vowels(best) + " vowels.";
+		return q;
+	}
+	return mk_vowels();
+}
+
+Q@ mk_anagram() {
+	string[]@ f = row_fields(DATA_ANAGRAMS, g_grade);
+	bool flip = random(0, 1) == 1;
+	string a = flip ? f[1] : f[0];
+	string b = flip ? f[0] : f[1];
+	string[] wr;
+	for (uint i = 0; i < DATA_ANAGRAMS.length(); i++) {
+		string[]@ o = DATA_ANAGRAMS[i].split("|");
+		if (o[1] != a && o[1] != b && o[2] != a && o[2] != b) wr.insert_last(o[random(1, 2)]);
+	}
+	Q@ q = choice_q("Which word uses the same letters as " + a + "? " + spelled(a) + ".", b, wr);
+	q.after = a + " and " + b + " use the same letters.";
+	return q;
+}
+
+Q@ mk_sentencecount() {
+	string s;
+	if (random(0, 1) == 0) {
+		string[]@ rows = rows_for(DATA_SENTENCES, g_grade);
+		s = rows[random(0, rows.length() - 1)];
+	} else {
+		Word@ w = next_word();
+		s = w.sentence.replace("___", w.word, true);
+	}
+	int n = int(clean_words(s).split(" ").length());
+	return choice_q("How many words are in this sentence? " + s, "" + n, number_wrongs(n, 1));
+}
+
+Q@ mk_punctuation() {
+	string[]@ f = row_fields(DATA_PUNCT, g_grade);
+	string[] marks = {"period", "question mark", "exclamation mark"};
+	Q@ q = choice_q("Which mark goes at the end of this sentence? " + f[0], f[1], marks, 3);
+	q.choices = {"period", "question mark", "exclamation mark"};
+	q.answer = q.choices.find(f[1]);
+	return q;
+}
+
+Q@ mk_sameoropp() {
+	bool same = random(0, 1) == 0;
+	Word@ w = next_word_with(same ? 1 : 2);
+	string other = same ? w.same : w.opposite;
+	if (other.empty()) {
+		same = !same;
+		other = same ? w.same : w.opposite;
+	}
+	string[] wr = {same ? "The opposite" : "The same"};
+	Q@ q = choice_q("Do " + w.word + " and " + other + " mean the same, or the opposite?", same ? "The same" : "The opposite", wr, 2);
+	q.choices = {"The same", "The opposite"};
+	q.answer = same ? 0 : 1;
+	return q;
+}
+
+Q@ pair_q(int field) {
+	Word@ w = next_word_with(field);
+	string right = w.word + " and " + (field == 1 ? w.same : w.opposite);
+	string[] wr;
+	string[]@ others = other_words(w.word, 8);
+	for (uint i = 0; i + 1 < others.length(); i += 2) wr.insert_last(others[i] + " and " + others[i + 1]);
+	Q@ q = choice_q(field == 1 ? "Which pair of words mean the same?" : "Which pair of words are opposites?", right, wr);
+	return q;
+}
+
+Q@ mk_opppair() { return pair_q(2); }
+Q@ mk_synpair() { return pair_q(1); }
+
+Q@ mk_riddle() {
+	Word@ w = next_word();
+	string kind = w.pos == "verb" ? "an action word" : (w.pos == "adjective" ? "a describing word" : (w.pos == "noun" ? "a naming word" : "a little word"));
+	Q@ q = choice_q("Riddle me this: I am " + kind + ". I mean " + w.meaning + ". I start with " + w.word.substr(0, 1).upper() + ". What am I?", w.word, other_words(w.word, 6));
+	q.short_prompt = "Riddle: " + w.meaning;
+	return q;
+}
+
+Q@ mk_usage() {
+	Word@ w = next_word();
+	string right = w.sentence.replace("___", w.word, true);
+	string[] wr;
+	Word@[]@ list = words_for(g_grade);
+	for (int t = 0; t < 40 && wr.length() < 4; t++) {
+		Word@ o = list[random(0, list.length() - 1)];
+		if (o.word == w.word || o.pos == w.pos && o.group == w.group) continue;
+		string s = o.sentence.replace("___", w.word, true);
+		if (wr.find(s) < 0) wr.insert_last(s);
+	}
+	Q@ q = choice_q("Which sentence uses the word " + w.word + " the right way?", right, wr, choices_n() > 3 ? 3 : choices_n());
+	q.after = w.word + " means " + w.meaning + ".";
+	return q;
+}
+
+Q@ mk_spy() {
+	for (int t = 0; t < 40; t++) {
+		Word@ w = next_word();
+		if (w.pos != "noun" && w.pos != "verb" && w.pos != "adjective") continue;
+		string s = w.sentence.replace("___", w.word, true);
+		string[]@ parts = clean_words(s).split(" ");
+		string[] wr;
+		for (uint i = 0; i < parts.length(); i++) {
+			string p = parts[i];
+			if (p == w.word.lower() || p.length() < 2 || wr.find(p) >= 0) continue;
+			bool same_kind = false;
+			for (uint k = 0; k < g_words.length(); k++) if (g_words[k].word == p && g_words[k].pos == w.pos) same_kind = true;
+			if (!same_kind) wr.insert_last(p);
+		}
+		if (wr.length() < 1) continue;
+		string kind = w.pos == "verb" ? "the action word" : (w.pos == "adjective" ? "the describing word" : "the naming word, the noun");
+		int n = int(wr.length()) + 1;
+		if (n > 4) n = 4;
+		return choice_q("Which word in this sentence is " + kind + "? " + s, w.word.lower(), wr, n);
+	}
+	return mk_pos();
+}
+
+Q@ mk_belongs() {
+	Word@[]@ list = words_for(g_grade);
+	for (int t = 0; t < 60; t++) {
+		Word@ a = list[random(0, list.length() - 1)];
+		string[] same;
+		string[] other;
+		for (uint i = 0; i < list.length(); i++) {
+			if (list[i].group == a.group) {
+				if (list[i].word != a.word) same.insert_last(list[i].word);
+			} else if (list[i].pos != a.pos && !group_fits(list[i].group, a.pos)) other.insert_last(list[i].word);
+		}
+		if (same.length() < 2 || other.length() < 2) continue;
+		shuffle_strings(same);
+		Q@ q = choice_q("Which word goes with " + a.word + " and " + same[0] + "?", same[1], other);
+		q.after = "They are all " + group_words(a.group) + ".";
+		return q;
+	}
+	return mk_category();
+}
+
+Q@ mk_compsplit() {
+	string[]@ f = row_fields(DATA_COMPOUNDS, g_grade);
+	string right = f[0] + " and " + f[1];
+	string[] wr;
+	for (uint i = 0; i < DATA_COMPOUNDS.length(); i++) {
+		string[]@ o = DATA_COMPOUNDS[i].split("|");
+		if (o[3] == f[2]) continue;
+		wr.insert_last(f[0] + " and " + o[2]);
+		wr.insert_last(o[1] + " and " + f[1]);
+	}
+	Q@ q = choice_q("Which two words make " + f[2] + "?", right, wr);
+	return q;
+}
+
+Q@ mk_compfind() {
+	string[]@ rows = rows_for(DATA_COMPOUNDS, g_grade);
+	string whole = rows[random(0, rows.length() - 1)].split("|")[2];
+	string[] no;
+	string[]@ list = grade_word_list();
+	for (uint i = 0; i < list.length(); i++) {
+		bool comp = false;
+		for (uint k = 0; k < DATA_COMPOUNDS.length(); k++) if (DATA_COMPOUNDS[k].split("|")[3] == list[i]) comp = true;
+		if (!comp) no.insert_last(list[i]);
+	}
+	string[] yes = {whole};
+	return one_that("Which is a compound word, made of two smaller words?", yes, no);
+}
+
+Q@ build_q(const string[]&in data, bool front) {
+	string[]@ f = row_fields(data, g_grade);
+	string part = f[0];
+	string word = f[2];
+	string base = f[3];
+	string[] wr = {front ? base + part : part + base, front ? part + "-" + base : base + "-" + part};
+	for (uint i = 0; i < data.length(); i++) {
+		string[]@ o = data[i].split("|");
+		if (o[3] != word) wr.insert_last(o[3]);
+	}
+	Q@ q = choice_q("Add " + part + " to the " + (front ? "start" : "end") + " of " + base + ". What word do you make?", word, wr);
+	q.after = word + " means " + (front ? f[1] + " " + base : base + ", " + f[1]) + ".";
+	return q;
+}
+
+Q@ mk_prefixbuild() { return build_q(DATA_PREFIXES, true); }
+Q@ mk_suffixbuild() { return build_q(DATA_SUFFIXES, false); }
+
+Q@ mk_singular() {
+	string[]@ f = row_fields(DATA_PLURALS, g_grade);
+	string one = f[0];
+	string many = f[1];
+	string[] wr = {many + "s"};
+	if (many != one) wr.insert_last(many);
+	if (many.substr(many.length() - 1) == "s") wr.insert_last(many.substr(0, many.length() - 1) + "e");
+	string[]@ other = row_fields(DATA_PLURALS, g_grade);
+	if (other[0] != one) wr.insert_last(other[0]);
+	wr.insert_last(one + "s");
+	Q@ q = choice_q("Many " + many + ". Just one ... what?", one, wr);
+	q.after = "One " + one + ", many " + many + ".";
+	return q;
+}
+
+Q@ mk_present() {
+	string[]@ f = row_fields(DATA_PAST, g_grade);
+	string now = f[0];
+	string past = f[1];
+	string[] wr = {past + "s", past + "ed"};
+	string[]@ other = row_fields(DATA_PAST, g_grade);
+	if (other[0] != now) wr.insert_last(other[0]);
+	wr.insert_last(now + "ed");
+	Q@ q = choice_q("Yesterday I " + past + ". Today I ... what?", now, wr);
+	q.after = "Yesterday I " + past + ", today I " + now + ".";
+	return q;
+}
+
+Q@ mk_rhymeodd() {
+	string[]@ rows = rows_for(DATA_RHYMES, g_grade);
+	string[]@ group = rows[random(0, rows.length() - 1)].split(" ");
+	shuffle_strings(group);
+	string[] same;
+	int n = choices_n();
+	if (n < 3) n = 3;
+	for (uint i = 0; i < group.length() && int(same.length()) < n - 1; i++) same.insert_last(group[i]);
+	string odd = "";
+	for (int t = 0; t < 50 && odd.empty(); t++) {
+		string[]@ o = DATA_RHYMES[random(0, DATA_RHYMES.length() - 1)].split("|")[1].split(" ");
+		if (o.find(group[0]) < 0) odd = o[random(0, o.length() - 1)];
+	}
+	Q@ q = choice_q("Which word does not rhyme with the others?", odd, same, int(same.length()) + 1);
+	return q;
+}
+
+Q@ mk_sylfind() {
+	Word@ w = next_word();
+	string[] no;
+	Word@[]@ list = words_for(g_grade);
+	for (uint i = 0; i < list.length(); i++) if (list[i].syllables != w.syllables) no.insert_last(list[i].word);
+	string[] yes = {w.word};
+	return one_that("Which word has " + w.syllables + (w.syllables == 1 ? " syllable, or beat?" : " syllables, or beats?"), yes, no);
+}
+
+Q@ mk_mostsyl() {
+	Word@[]@ list = words_for(g_grade);
+	for (int t = 0; t < 60; t++) {
+		Word@[] ws;
+		int n = choices_n();
+		while (int(ws.length()) < n) {
+			Word@ c = list[random(0, list.length() - 1)];
+			bool have = false;
+			for (uint i = 0; i < ws.length(); i++) if (ws[i] is c) have = true;
+			if (!have) ws.insert_last(c);
+		}
+		Word@ best = ws[0];
+		for (uint i = 1; i < ws.length(); i++) if (ws[i].syllables > best.syllables) @best = ws[i];
+		int ties = 0;
+		for (uint i = 0; i < ws.length(); i++) if (ws[i].syllables == best.syllables) ties++;
+		if (ties > 1) continue;
+		string[] wr;
+		for (uint i = 0; i < ws.length(); i++) if (!(ws[i] is best)) wr.insert_last(ws[i].word);
+		Q@ q = choice_q("Which word has the most syllables, or beats?", best.word, wr, n);
+		q.after = best.word + " has " + best.syllables + " beats.";
+		return q;
+	}
+	return mk_syllable();
+}
+
+Q@ mk_morelet() {
+	string[]@ list = grade_word_list();
+	for (int t = 0; t < 100; t++) {
+		string a = list[random(0, list.length() - 1)];
+		string b = list[random(0, list.length() - 1)];
+		if (letters_in(a) == letters_in(b)) continue;
+		string big = letters_in(a) > letters_in(b) ? a : b;
+		string small = big == a ? b : a;
+		string[] wr = {small};
+		Q@ q = choice_q("Which word has more letters: " + a + ", or " + b + "?", big, wr, 2);
+		q.after = big + " has " + letters_in(big) + " letters, and " + small + " has " + letters_in(small) + ".";
+		return q;
+	}
+	return mk_count();
+}
+
+Q@ mk_spellback() {
+	Word@ w = next_word();
+	string back = reversed(w.word);
+	if (can_type()) {
+		Q q;
+		q.prompt = "Spell " + w.word + " backwards. " + w.word + " is spelled " + spelled(w.word) + ".";
+		q.short_prompt = "Spell " + w.word.upper() + " backwards";
+		q.typed = back;
+		q.after = "";
+		return q;
+	}
+	string[] wr = {w.word, shuffled_letters(w.word), shuffled_letters(w.word)};
+	Q@ q = choice_q("Which is " + w.word + " spelled backwards?", back, wr);
+	for (uint i = 0; i < q.choices.length(); i++) q.choices[i] = spelled(q.choices[i]);
+	return q;
+}
+
+Q@ mk_mystery() {
+	Word@ w = next_word();
+	Q@ q = choice_q("Mystery word! I start with " + w.word.substr(0, 1).upper() + ", I end with " + w.word.substr(w.word.length() - 1, 1).upper() + ", and I have " + letters_in(w.word) + " letters. What word am I?", w.word, other_words(w.word, 6));
+	return q;
+}
+
+Q@ mk_lettertimes() {
+	Word@ w = next_word();
+	string l = w.word.substr(random(0, w.word.length() - 1), 1);
+	for (uint i = 0; i < w.word.length(); i++) if (count_letter(w.word, w.word.substr(i, 1)) > 1 && random(0, 1) == 0) l = w.word.substr(i, 1);
+	int n = count_letter(w.word, l);
+	Q@ q = choice_q("How many times is the letter " + l + " in " + w.word + "?", "" + n, number_wrongs(n, 1));
+	q.after = spelled(w.word) + ".";
+	return q;
+}
+
+Q@ mk_finish() {
+	Word@ w = next_word();
+	for (int t = 0; t < 10 && w.word.length() < 4; t++) @w = next_word();
+	int n = (w.word.length() + 1) / 2;
+	string start = w.word.substr(0, n);
+	string[] wr;
+	string[]@ list = grade_word_list();
+	for (uint i = 0; i < list.length(); i++) if (list[i].substr(0, n) != start) wr.insert_last(list[i]);
+	Q@ q = choice_q("Cristy starts a word: " + spelled(start) + " ... Which word is it?", w.word, wr);
+	return q;
+}
+
+Q@ part_q(bool front) {
+	for (int t = 0; t < 50; t++) {
+		Word@ w = next_word();
+		int n = g_grade < 3 ? 2 : 3;
+		if (int(w.word.length()) <= n) continue;
+		string bit = front ? w.word.substr(0, n) : w.word.substr(w.word.length() - n);
+		string[] no;
+		string[]@ list = grade_word_list();
+		for (uint i = 0; i < list.length(); i++) {
+			string c = list[i];
+			if (int(c.length()) < n) { no.insert_last(c); continue; }
+			string cb = front ? c.substr(0, n) : c.substr(c.length() - n);
+			if (cb != bit) no.insert_last(c);
+		}
+		string[] yes = {w.word};
+		if (no.length() >= 2) return one_that("Which word " + (front ? "starts" : "ends") + " with the letters " + spelled(bit) + "?", yes, no);
+	}
+	return mk_firstletter();
+}
+
+Q@ mk_startswith() { return part_q(true); }
+Q@ mk_endswith() { return part_q(false); }
+
+Q@ mk_wordmath() {
+	for (int t = 0; t < 300; t++) {
+		string w = g_all_words[random(0, g_all_words.length() - 1)];
+		if (w.length() < 3 || w.length() > (g_grade < 3 ? 4 : 6)) continue;
+		string[] near;
+		string[] far;
+		for (uint i = 0; i < g_all_words.length(); i++) {
+			int c = letter_changes(w, g_all_words[i]);
+			if (c == 1) near.insert_last(g_all_words[i]);
+			else if (c >= 2 && c < 99) far.insert_last(g_all_words[i]);
+		}
+		if (near.length() == 0 || far.length() < 3) continue;
+		string r = near[random(0, near.length() - 1)];
+		int at = 0;
+		for (uint i = 0; i < w.length(); i++) if (w.substr(i, 1) != r.substr(i, 1)) at = i;
+		Q@ q = choice_q("Word math! Take " + w + ". Change the " + w.substr(at, 1) + " to " + r.substr(at, 1) + ". What word do you get?", r, far);
+		q.after = spelled(r) + ".";
+		return q;
+	}
+	return mk_ladder();
+}
+
+Q@ mk_copycat() {
+	Word@ w = next_word();
+	if (can_type()) {
+		Q q;
+		q.prompt = "Cristy spells: " + spelled(w.word) + ". Type the word.";
+		q.short_prompt = "Type the word Cristy spells";
+		q.typed = w.word;
+		q.after = "It means " + w.meaning + ".";
+		return q;
+	}
+	return mk_spelledout();
+}
+
+Q@ mk_sentencetype() {
+	string[]@ rows = rows_for(DATA_SENTENCES, g_grade);
+	string s = rows[random(0, rows.length() - 1)];
+	if (can_type()) {
+		Q q;
+		q.prompt = "Type this sentence: " + s;
+		q.short_prompt = "Type the sentence you hear";
+		q.typed = s;
+		return q;
+	}
+	string[]@ ws = s.split(" ");
+	string[] wr;
+	for (int k = 0; k < 3; k++) {
+		string[] copy = ws;
+		int at = random(0, copy.length() - 1);
+		for (int t = 0; t < 10 && letters_in(copy[at]) < 3; t++) at = random(0, copy.length() - 1);
+		copy[at] = misspell(copy[at]);
+		wr.insert_last(join(copy, " "));
+	}
+	Q@ q = choice_q("Which sentence is spelled right?", s, wr, 3);
+	for (uint i = 0; i < q.choices.length(); i++) {
+		string spelled_words = "";
+		string[]@ cw = q.choices[i].split(" ");
+		for (uint k = 0; k < cw.length(); k++) spelled_words += (k == 0 ? "" : ". ") + cw[k] + ", " + spelled(cw[k]);
+		q.choices[i] = spelled_words;
+	}
+	return q;
+}
+
+// Any question, for the challenge games. No typing, so it works anywhere.
+Q@ mk_mixed() {
+	int k = random(0, 13);
+	if (k == 0) return mk_define();
+	if (k == 1) return mk_opposite();
+	if (k == 2) return mk_firstletter();
+	if (k == 3) return mk_rhyme();
+	if (k == 4) return mk_synonym();
+	if (k == 5) return mk_whatword();
+	if (k == 6) return mk_count();
+	if (k == 7) return mk_blank();
+	if (k == 8) return mk_missing();
+	if (k == 9) return mk_riddle();
+	if (k == 10) return mk_mystery();
+	if (k == 11) return mk_trivia();
+	if (k == 12) return mk_abc();
+	return mk_syllable();
+}
+
+Q@ mk_spellchoice() {
+	Word@ w = next_word();
+	string[] wr = {misspell(w.word), misspell(w.word), misspell(w.word), misspell(w.word)};
+	Q@ q = choice_q("Which is the right spelling of " + w.word + "?", w.word, wr);
+	for (uint i = 0; i < q.choices.length(); i++) q.choices[i] = q.choices[i] + ", " + spelled(q.choices[i]);
+	return q;
+}
+
+// ---- Playing games 41 to 100 ----
+
+// Returns false if the game is not one of these.
+bool run_more(const string&in id, GameInfo@ gi) {
+	if (id == "silly") game_silly(gi);
+	else if (id == "tiles") game_tiles(gi);
+	else if (id == "abcsort") game_abcsort(gi);
+	else if (id == "rhymememory") game_pair_memory(gi, true);
+	else if (id == "oppmemory") game_pair_memory(gi, false);
+	else if (id == "recall") game_recall(gi);
+	else if (id == "catchrhyme" || id == "catchletter" || id == "catchaction" || id == "cristysays") game_catch_more(gi);
+	else if (id == "spelllight") game_minute(gi, @mk_spellchoice);
+	else if (id == "meaninglight") game_minute(gi, @mk_define);
+	else if (id == "tower") game_tower(gi);
+	else if (id == "strikes") game_strikes(gi);
+	else if (id == "hotpotato") game_hotpotato(gi);
+	else if (id == "beatmarshall") game_beatmarshall(gi);
+	else if (id == "vowelconsonant") run_quiz(gi, @mk_vowelconsonant);
+	else if (id == "middle") run_quiz(gi, @mk_middle);
+	else if (id == "position") run_quiz(gi, @mk_position);
+	else if (id == "double") run_quiz(gi, @mk_double);
+	else if (id == "proper") run_quiz(gi, @mk_proper);
+	else if (id == "nextletter") run_quiz(gi, @mk_nextletter);
+	else if (id == "prevletter") run_quiz(gi, @mk_prevletter);
+	else if (id == "alphagap") run_quiz(gi, @mk_alphagap);
+	else if (id == "consonants") run_quiz(gi, @mk_consonants);
+	else if (id == "startvowel") run_quiz(gi, @mk_startvowel);
+	else if (id == "samefirst") run_quiz(gi, @mk_samefirst);
+	else if (id == "samelast") run_quiz(gi, @mk_samelast);
+	else if (id == "abclast") run_quiz(gi, @mk_abclast);
+	else if (id == "exactlength") run_quiz(gi, @mk_exactlength);
+	else if (id == "mostvowels") run_quiz(gi, @mk_mostvowels);
+	else if (id == "anagram") run_quiz(gi, @mk_anagram);
+	else if (id == "sentencecount") run_quiz(gi, @mk_sentencecount);
+	else if (id == "punctuation") run_quiz(gi, @mk_punctuation);
+	else if (id == "sameoropp") run_quiz(gi, @mk_sameoropp);
+	else if (id == "opppair") run_quiz(gi, @mk_opppair);
+	else if (id == "synpair") run_quiz(gi, @mk_synpair);
+	else if (id == "riddle") run_quiz(gi, @mk_riddle);
+	else if (id == "usage") run_quiz(gi, @mk_usage);
+	else if (id == "spy") run_quiz(gi, @mk_spy);
+	else if (id == "belongs") run_quiz(gi, @mk_belongs);
+	else if (id == "compsplit") run_quiz(gi, @mk_compsplit);
+	else if (id == "compfind") run_quiz(gi, @mk_compfind);
+	else if (id == "prefixbuild") run_quiz(gi, @mk_prefixbuild);
+	else if (id == "suffixbuild") run_quiz(gi, @mk_suffixbuild);
+	else if (id == "singular") run_quiz(gi, @mk_singular);
+	else if (id == "present") run_quiz(gi, @mk_present);
+	else if (id == "rhymeodd") run_quiz(gi, @mk_rhymeodd);
+	else if (id == "sylfind") run_quiz(gi, @mk_sylfind);
+	else if (id == "mostsyl") run_quiz(gi, @mk_mostsyl);
+	else if (id == "morelet") run_quiz(gi, @mk_morelet);
+	else if (id == "spellback") run_quiz(gi, @mk_spellback);
+	else if (id == "mystery") run_quiz(gi, @mk_mystery);
+	else if (id == "lettertimes") run_quiz(gi, @mk_lettertimes);
+	else if (id == "finish") run_quiz(gi, @mk_finish);
+	else if (id == "startswith") run_quiz(gi, @mk_startswith);
+	else if (id == "endswith") run_quiz(gi, @mk_endswith);
+	else if (id == "wordmath") run_quiz(gi, @mk_wordmath);
+	else if (id == "copycat") run_quiz(gi, @mk_copycat);
+	else if (id == "sentencetype") run_quiz(gi, @mk_sentencetype);
+	else return false;
+	return true;
+}
+
+// ==== Silly Story Maker ====
+// Cristy asks for words without telling the story, then reads it with
+// them. Each story is also saved in the player's folder, in
+// silly-stories.txt, to hear again later.
+
+string[]@ story_ideas(const string&in kind) {
+	for (uint i = 0; i < DATA_STORY_WORDS.length(); i++) {
+		string[]@ f = DATA_STORY_WORDS[i].split("|");
+		if (f[0] == kind) {
+			string[]@ l = f[1].split(",");
+			shuffle_strings(l);
+			return l;
+		}
+	}
+	string[] none = {"banana"};
+	return none;
+}
+
+// Asks for one word. Typing works on a keyboard; Up and Down go through
+// Marshall's ideas, and Enter takes the one you are on (or what you typed).
+// Returns "" if the game was stopped.
+string ask_story_word(const string&in kind, int n, int total) {
+	string[]@ ideas = story_ideas(kind);
+	int focus = -1;
+	string text = "";
+	g_pic.lines = {"Give me " + a_or_an(kind) + ".", "Word " + n + " of " + total + ".", ""};
+	g_pic.choices.resize(0);
+	string ask_text_now = "Give me " + a_or_an(kind) + ". Like " + ideas[0] + " or " + ideas[1] + ".";
+	cristy(ask_text_now + (system_is_mobile ? " Swipe for ideas, double tap to choose." : " Type a word, or use Up and Down for Marshall's ideas, then press Enter."));
+	clear_keys();
+	get_characters();
+	g_typing = !system_is_mobile;
+	while (true) {
+		if (!game_step()) { g_typing = false; return ""; }
+		if (!system_is_mobile) {
+			string ch = get_characters();
+			for (uint i = 0; i < ch.length(); i++) {
+				string c = ch.substr(i, 1);
+				if (ALPHABET.find(c.lower()) >= 0 || c == " " || c == "-" || c == "'") {
+					text += c;
+					focus = -1;
+					say(c == " " ? "space" : c, true);
+				}
+			}
+			if (key_repeating(KEY_BACK) && text.length() > 0) {
+				string gone = text.substr(text.length() - 1);
+				text = text.substr(0, text.length() - 1);
+				say(gone + " deleted", true);
+			}
+		}
+		int a = arrow_pressed();
+		if (a == 4 || a == 3) { focus = focus >= int(ideas.length()) - 1 ? 0 : focus + 1; text = ""; marshall(ideas[focus], true); }
+		if (a == 2 || a == 1) { focus = focus <= 0 ? int(ideas.length()) - 1 : focus - 1; text = ""; marshall(ideas[focus], true); }
+		if (key_pressed(KEY_F2)) say(text.empty() ? "Nothing typed yet." : text, true);
+		g_pic.lines = {"Give me " + a_or_an(kind) + ".", "Word " + n + " of " + total + ".", text.empty() ? (focus >= 0 ? "Idea: " + ideas[focus] : "") : "You typed: " + text + "_"};
+		if (key_pressed(KEY_RETURN) || key_pressed(KEY_NUMPAD_ENTER) || (system_is_mobile && key_pressed(KEY_SPACE))) {
+			string word = text.trim_whitespace();
+			if (word.empty() && focus >= 0) word = ideas[focus];
+			if (word.empty()) {
+				say("Type a word, or press Down for an idea.", true);
+				continue;
+			}
+			g_typing = false;
+			sfx("catch");
+			say(word + "!", true);
+			wait(400);
+			return word;
+		}
+	}
+	return "";
+}
+
+void game_silly(GameInfo@ gi) {
+	int stories = g_level <= 50 ? 1 : 2;
+	if (!game_intro(gi.title, gi.how, "fill in " + (stories == 1 ? "a silly story" : "2 silly stories"))) return;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	string[]@ rows = rows_for(DATA_STORIES, g_grade);
+	string[] order = rows;
+	shuffle_strings(order);
+	int filled = 0;
+	int needed = 0;
+	for (int s = 0; s < stories && s < int(order.length()) && !g_game_stopped; s++) {
+		string story = order[s];
+		// Find the blanks, in order.
+		string[] kinds;
+		int at = 0;
+		while (true) {
+			int open = story.find("{", at);
+			if (open < 0) break;
+			int close = story.find("}", open);
+			kinds.insert_last(story.substr(open + 1, close - open - 1));
+			at = close + 1;
+		}
+		needed += kinds.length();
+		string[] answers;
+		for (uint k = 0; k < kinds.length() && !g_game_stopped; k++) {
+			g_status = "Word " + (k + 1) + " of " + kinds.length() + " for this story.";
+			string w = ask_story_word(kinds[k], k + 1, kinds.length());
+			if (w.empty()) break;
+			answers.insert_last(w);
+			filled++;
+		}
+		if (answers.length() < kinds.length()) break;
+		string done = story;
+		for (uint k = 0; k < answers.length(); k++) {
+			int open = done.find("{");
+			int close = done.find("}", open);
+			done = done.substr(0, open) + answers[k] + done.substr(close + 1);
+		}
+		// Keep it, to read again later.
+		file_put_contents(g_folder + "/silly-stories.txt", (file_exists(g_folder + "/silly-stories.txt") ? file_get_contents(g_folder + "/silly-stories.txt") : "") + done + "\n\n");
+		sfx("new_best");
+		wait(600);
+		g_pic.lines = {"Your silly story", done};
+		cristy("Here is your silly story! " + done);
+		marshall("Marshall laughs: Ha ha ha! Beep boop! Press R to hear it again, or Enter to go on.", false);
+		clear_keys();
+		while (!g_game_stopped) {
+			if (!game_step()) break;
+			if (key_pressed(KEY_R)) cristy(done);
+			if (enter_pressed()) break;
+		}
+	}
+	level_end(gi.title, filled, "words", filled >= needed && needed > 0, filled >= needed ? "What a silly story! It is saved in your silly stories." : "");
+}
+
+// ==== Building in order: Letter Tiles and ABC Sorter ====
+// Choose the items one at a time in the right order. Returns how many were
+// put in the right place, or -1 if the game was stopped.
+int build_in_order(const string[]&in target, const string&in what, const string&in sep) {
+	string[] left = target;
+	shuffle_strings(left);
+	string built = "";
+	int right = 0;
+	for (uint k = 0; k < target.length(); k++) {
+		// The same letter twice is one choice.
+		string[] choices;
+		for (uint i = 0; i < left.length(); i++) if (choices.find(left[i]) < 0) choices.insert_last(left[i]);
+		Q q;
+		q.prompt = k == 0 ? "Which " + what + " comes first?" : "Which " + what + " comes next, after " + built + "?";
+		q.short_prompt = built.empty() ? "Build it in order" : built + " ...";
+		q.choices = choices;
+		q.answer = choices.find(target[k]);
+		q.time_ms = question_ms(false);
+		int r = ask(q, right + " right.");
+		if (r < 0) return -1;
+		right += r;
+		built += (built.empty() ? "" : sep) + target[k];
+		left.remove_at(left.find(target[k]));
+	}
+	return right;
+}
+
+void game_tiles(GameInfo@ gi) {
+	int count = lv_i(2, 5);
+	int total = 0;
+	string[] picks;
+	for (int i = 0; i < count; i++) {
+		Word@ w = next_word();
+		for (int t = 0; t < 10 && (w.word.length() < 3 || (g_level < 30 && w.word.length() > 7)); t++) @w = next_word();
+		picks.insert_last(w.word);
+		total += w.word.length();
+	}
+	int need = int(float(total) * lv_f(0.6, 0.9) + 0.99);
+	if (boss_level()) need = total - 1;
+	if (!game_intro(gi.title, gi.how + keys_help(), "put " + need + " of " + total + " letters in the right place")) return;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	int right = 0;
+	for (uint i = 0; i < picks.length() && !g_game_stopped; i++) {
+		string[] letters;
+		for (uint k = 0; k < picks[i].length(); k++) letters.insert_last(picks[i].substr(k, 1));
+		cristy("Word " + (i + 1) + ". Build the word " + picks[i] + ". The tiles are: " + spelled(shuffled_letters(picks[i])) + ".");
+		wait(500);
+		int r = build_in_order(letters, "letter", "");
+		if (r < 0) break;
+		right += r;
+		sfx("match");
+		cristy(picks[i] + ". " + spelled(picks[i]) + ".");
+		wait(1000);
+	}
+	level_end(gi.title, right, "letters", right >= need, right + " of " + total + " letters in the right place.");
+}
+
+void game_abcsort(GameInfo@ gi) {
+	int rounds = lv_i(2, 4);
+	int size = lv_i(3, 6);
+	if (g_grade == 0 && size > 4) size = 4;
+	int total = rounds * size;
+	int need = int(float(total) * lv_f(0.6, 0.9) + 0.99);
+	if (boss_level()) need = total - 1;
+	if (!game_intro(gi.title, gi.how + keys_help(), "put " + need + " of " + total + " words in the right place")) return;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	int right = 0;
+	string[]@ list = grade_word_list();
+	for (int r = 0; r < rounds && !g_game_stopped; r++) {
+		string[] ws;
+		while (int(ws.length()) < size) {
+			string c = list[random(0, list.length() - 1)];
+			bool clash = ws.find(c) >= 0;
+			if (!clash && g_grade < 3) for (uint i = 0; i < ws.length(); i++) if (ws[i].substr(0, 1) == c.substr(0, 1)) clash = true;
+			if (!clash) ws.insert_last(c);
+		}
+		string[] sorted = ws;
+		sorted.sort_ascending();
+		cristy("Round " + (r + 1) + ". Put these words in ABC order: " + join(ws, ", ") + ".");
+		wait(500);
+		int got = build_in_order(sorted, "word", ", ");
+		if (got < 0) break;
+		right += got;
+		sfx("match");
+		cristy("In ABC order: " + join(sorted, ", ") + ".");
+		wait(1200);
+	}
+	level_end(gi.title, right, "words", right >= need, right + " of " + total + " words in the right place.");
+}
+
+// ==== Memory with pairs: Rhyme Memory and Opposite Memory ====
+
+void game_pair_memory(GameInfo@ gi, bool rhymes) {
+	string[] a;
+	string[] b;
+	if (rhymes) {
+		for (int d = 0; d < GRADES; d++) {
+			for (uint i = 0; i < DATA_RHYMES.length(); i++) {
+				int g = parse_int(DATA_RHYMES[i].substr(0, DATA_RHYMES[i].find("|")));
+				if (iabs(g - g_grade) != d) continue;
+				string[]@ grp = DATA_RHYMES[i].split("|")[1].split(" ");
+				shuffle_strings(grp);
+				a.insert_last(grp[0]);
+				b.insert_last(grp[1]);
+			}
+		}
+	} else {
+		for (int d = 0; d < GRADES; d++) {
+			for (uint i = 0; i < g_words.length(); i++) {
+				if (iabs(g_words[i].grade - g_grade) != d || g_words[i].opposite.empty()) continue;
+				a.insert_last(g_words[i].word);
+				b.insert_last(g_words[i].opposite);
+			}
+		}
+	}
+	int pairs = lv_i(3, g_grade == 0 ? 6 : 10);
+	if (pairs > int(a.length())) pairs = a.length();
+	int cards = pairs * 2;
+	int cols = cards <= 12 ? 4 : 5;
+	int rows = (cards + cols - 1) / cols;
+	int limit = int(float(pairs) * lv_f(3.2, 1.9)) + 2;
+	if (boss_level()) limit = int(float(pairs) * lv_f(2.6, 1.7)) + 1;
+	string kind = rhymes ? "rhyme" : "are opposites";
+	string how = "Word cards are face down in " + rows + " rows of " + cols + ". Use the arrows to move, and Enter to turn a card over. Turn over two cards each turn. If the two words " + kind + ", they stay up! If not, they turn back over. S says how many pairs and turns, Escape pauses.";
+	if (!game_intro(gi.title, how, "match all " + pairs + " pairs in " + limit + " turns or fewer")) return;
+	// The first pairs, in a shuffled deck: card value is pair * 2 + side.
+	int[] deck;
+	for (int p = 0; p < pairs; p++) {
+		deck.insert_last(p * 2);
+		deck.insert_last(p * 2 + 1);
+	}
+	for (int i = int(deck.length()) - 1; i > 0; i--) {
+		int j = random(0, i);
+		int t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+	}
+	bool[] matched(cards, false);
+	int first = -1;
+	int pos = 0;
+	int turns = 0;
+	int found = 0;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	g_pic.grid_w = cols;
+	g_pic.grid_h = rows;
+	g_pic.grid_marks.resize(cols * rows);
+	g_pic.grid_labels.resize(cols * rows);
+	say("Row 1, card 1, face down.", true);
+	while (found < pairs && turns < limit) {
+		if (!game_step()) break;
+		int ar = arrow_pressed();
+		int r = pos / cols;
+		int c = pos % cols;
+		int np = pos;
+		if (ar == 1 && c > 0) np = pos - 1;
+		else if (ar == 3 && c < cols - 1 && pos + 1 < cards) np = pos + 1;
+		else if (ar == 2 && r > 0) np = pos - cols;
+		else if (ar == 4 && pos + cols < cards) np = pos + cols;
+		if (ar != 0) {
+			if (np == pos) sfx("bump");
+			else {
+				pos = np;
+				sfx("menu_move", spot_pan(pos % cols, cols), 100, -6);
+				string what = (matched[pos] || pos == first) ? card_word(a, b, deck[pos]) + (matched[pos] ? ", matched" : ", turned up") : "face down";
+				say("Row " + (pos / cols + 1) + ", card " + (pos % cols + 1) + ", " + what + ".", true);
+			}
+		}
+		if (enter_pressed()) {
+			if (matched[pos]) say(card_word(a, b, deck[pos]) + " is already matched.", true);
+			else if (pos == first) say("That card is already turned up.", true);
+			else {
+				sfx("card_flip", spot_pan(pos % cols, cols));
+				sfx("card_note", spot_pan(pos % cols, cols), 60.0 + float(deck[pos] / 2) * 9.0, -2);
+				say(card_word(a, b, deck[pos]), true);
+				if (first < 0) first = pos;
+				else {
+					turns++;
+					if (deck[first] / 2 == deck[pos] / 2) {
+						matched[first] = true;
+						matched[pos] = true;
+						found++;
+						if (!game_wait(500)) break;
+						sfx("match");
+						cristy("Match! " + card_word(a, b, deck[first]) + " and " + card_word(a, b, deck[pos]) + ". " + found + " of " + pairs + " pairs.");
+					} else {
+						if (!game_wait(1000)) break;
+						sfx("no_match");
+						if (limit - turns <= 3 && turns < limit) marshall("No match. " + (limit - turns) + " turns left.");
+					}
+					first = -1;
+				}
+			}
+		}
+		for (int i = 0; i < cols * rows; i++) {
+			if (i >= cards) {
+				g_pic.grid_marks[i] = 2;
+				g_pic.grid_labels[i] = "";
+			} else {
+				bool up = matched[i] || i == first;
+				g_pic.grid_marks[i] = up ? 1 : 0;
+				g_pic.grid_labels[i] = up ? card_word(a, b, deck[i]) : "";
+			}
+		}
+		g_pic.grid_x = pos % cols;
+		g_pic.grid_y = pos / cols;
+		g_pic.lines = {found + " of " + pairs + " pairs", turns + " of " + limit + " turns"};
+		g_status = found + " of " + pairs + " pairs, " + turns + " of " + limit + " turns used. You are on row " + (pos / cols + 1) + ", card " + (pos % cols + 1) + ".";
+	}
+	bool all = found == pairs;
+	level_end(gi.title, found, "pairs matched", all, all ? "All pairs matched in " + turns + " turns!" : "Out of turns.");
+}
+
+int iabs(int v) { return v < 0 ? -v : v; }
+
+string card_word(const string[]&in a, const string[]&in b, int value) {
+	return value % 2 == 0 ? a[value / 2] : b[value / 2];
+}
+
+// ==== Word Recall ====
+
+void game_recall(GameInfo@ gi) {
+	int count = lv_i(5, 10);
+	int size = lv_i(3, 8);
+	if (g_grade == 0 && size > 5) size = 5;
+	int need = int(float(count) * lv_f(0.6, 0.9) + 0.99);
+	if (boss_level()) need = count - 1;
+	if (!game_intro(gi.title, gi.how + keys_help(), "get " + need + " of " + count + " right")) return;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	int right = 0;
+	string[]@ all = grade_word_list();
+	for (int i = 0; i < count && !g_game_stopped; i++) {
+		string[] list;
+		while (int(list.length()) < size) {
+			string c = all[random(0, all.length() - 1)];
+			if (list.find(c) < 0) list.insert_last(c);
+		}
+		g_pic.lines = {"Listen closely!", "List " + (i + 1) + " of " + count + ". " + right + " right."};
+		g_pic.choices.resize(0);
+		cristy("List " + (i + 1) + ". Listen closely!");
+		if (!game_wait(1200)) break;
+		for (uint k = 0; k < list.length(); k++) {
+			sfx("whoosh", spot_pan(k, list.length()), 100, -8);
+			say(list[k], true);
+			if (!game_wait(int(lv_f(1500, 900)))) break;
+		}
+		if (g_game_stopped) break;
+		string[] outside;
+		for (uint k = 0; k < all.length(); k++) if (list.find(all[k]) < 0) outside.insert_last(all[k]);
+		Q@ q;
+		int kind = random(0, 2);
+		if (kind == 0) @q = choice_q("Which word was in the list?", list[random(0, list.length() - 1)], outside);
+		else if (kind == 1) {
+			string[] inside = list;
+			@q = choice_q("Which word was NOT in the list?", outside[random(0, outside.length() - 1)], inside);
+		} else {
+			string[] rest;
+			for (uint k = 1; k < list.length(); k++) rest.insert_last(list[k]);
+			@q = choice_q("Which word came first in the list?", list[0], rest);
+		}
+		q.after = "The list was: " + join(list, ", ") + ".";
+		q.time_ms = question_ms(false);
+		int r = ask(q, right + " right.");
+		if (r < 0) break;
+		right += r;
+	}
+	level_end(gi.title, right, "right answers", right >= need, right + " right out of " + count + ".");
+}
+
+// ==== Catching games: Catch the Rhyme, the Letter, the Action, Cristy Says ====
+
+void game_catch_more(GameInfo@ gi) {
+	string[] yes;
+	string[] no;
+	string rule;
+	string[]@ list = grade_word_list();
+	if (gi.id == "catchrhyme") {
+		string[]@ rows = rows_for(DATA_RHYMES, g_grade);
+		string[]@ grp = rows[random(0, rows.length() - 1)].split(" ");
+		string target = grp[0];
+		for (uint i = 1; i < grp.length(); i++) yes.insert_last(grp[i]);
+		for (uint i = 0; i < DATA_RHYMES.length(); i++) {
+			string[]@ o = DATA_RHYMES[i].split("|")[1].split(" ");
+			if (o.find(target) < 0) for (uint k = 0; k < o.length(); k++) no.insert_last(o[k]);
+		}
+		rule = "words that rhyme with " + target;
+	} else if (gi.id == "catchletter") {
+		string l = "";
+		for (int t = 0; t < 50 && l.empty(); t++) {
+			string c = list[random(0, list.length() - 1)].substr(0, 1);
+			int n = 0;
+			for (uint i = 0; i < g_all_words.length(); i++) if (g_all_words[i].substr(0, 1) == c) n++;
+			if (n >= 3) l = c;
+		}
+		for (uint i = 0; i < list.length(); i++) { if (list[i].substr(0, 1) == l) yes.insert_last(list[i]); else no.insert_last(list[i]); }
+		for (uint i = 0; i < g_all_words.length() && yes.length() < 4; i++) if (g_all_words[i].substr(0, 1) == l && yes.find(g_all_words[i]) < 0) yes.insert_last(g_all_words[i]);
+		rule = "words that start with " + l.upper();
+	} else if (gi.id == "catchaction") {
+		Word@[]@ ws = words_for(g_grade);
+		for (uint i = 0; i < ws.length(); i++) { if (ws[i].pos == "verb") yes.insert_last(ws[i].word); else no.insert_last(ws[i].word); }
+		rule = "action words, the verbs";
+	} else {
+		// Cristy Says: every word is fine; who says it is what matters.
+		for (uint i = 0; i < list.length(); i++) {
+			yes.insert_last(list[i]);
+			no.insert_last(list[i]);
+		}
+		rule = "words that Cristy says, never Marshall's";
+	}
+	bool voices = gi.id == "cristysays";
+	int count = lv_i(10, 25);
+	int window = int(lv_f(2800, 1100));
+	int targets = count * 4 / 10;
+	int need = int(float(targets) * lv_f(0.6, 0.9) + 0.99);
+	if (boss_level()) need = targets - 1;
+	string how = gi.how + " Press Enter or Space to catch. Catching a wrong word costs a point.";
+	if (!game_intro(gi.title, how, "catch " + need + " " + rule)) return;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	string[] stream;
+	for (int i = 0; i < targets; i++) stream.insert_last("y" + yes[random(0, yes.length() - 1)]);
+	while (int(stream.length()) < count) stream.insert_last("n" + no[random(0, no.length() - 1)]);
+	shuffle_strings(stream);
+	int score = 0;
+	int caught = 0;
+	int missed = 0;
+	cristy("Catch " + rule + "!");
+	wait(1500);
+	for (uint i = 0; i < stream.length() && !g_game_stopped; i++) {
+		bool good = stream[i].substr(0, 1) == "y";
+		string w = stream[i].substr(1);
+		float pan = float(random(-60, 60));
+		if (voices) {
+			if (good) cristy(w);
+			else marshall(w);
+		} else {
+			sfx("whoosh", pan);
+			say(w, true);
+		}
+		g_pic.lines = {w, score + " points. Word " + (i + 1) + " of " + count + "."};
+		g_status = score + " points. " + caught + " caught, " + missed + " missed.";
+		uint64 until = ticks() + window;
+		bool grabbed = false;
+		clear_keys();
+		while (ticks() < until) {
+			if (!game_step()) break;
+			if (enter_pressed() && !grabbed) {
+				grabbed = true;
+				if (good) {
+					score++;
+					caught++;
+					sfx("catch", pan);
+				} else {
+					score--;
+					sfx("wrong", pan);
+					if (voices) marshall("Ha! That was me, Marshall!");
+					else marshall("Oops! " + w + " is not one of them.");
+				}
+			}
+		}
+		if (!grabbed && good) {
+			missed++;
+			sfx("miss", pan, 100, -6);
+		}
+		if (!game_wait(250)) break;
+	}
+	if (score < 0) score = 0;
+	level_end(gi.title, score, "points", score >= need, "You caught " + caught + " and missed " + missed + ".");
+}
+
+// ==== One-minute rounds: Spelling Lightning and Meaning Lightning ====
+
+void game_minute(GameInfo@ gi, QMaker@ maker) {
+	const int TOTAL = 60000;
+	int need = lv_i(4, 14);
+	if (g_grade == 0) need = lv_i(3, 9);
+	if (boss_level()) need += 1;
+	if (!game_intro(gi.title, gi.how + keys_help(), "get " + need + " right in one minute")) return;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	int right = 0;
+	int asked = 0;
+	while (game_ms() < TOTAL && !g_game_stopped) {
+		Q@ q = maker();
+		q.after = "";
+		q.time_ms = TOTAL - game_ms();
+		g_status = right + " right. " + seconds_left(TOTAL) + ".";
+		int r = ask(q, right + " right. " + seconds_left(TOTAL));
+		if (r < 0) break;
+		asked++;
+		right += r;
+	}
+	if (!g_game_stopped) {
+		sfx("time_up");
+		cristy("Time's up!");
+		wait(700);
+	}
+	level_end(gi.title, right, "right answers", right >= need, right + " right out of " + asked + ".");
+}
+
+// ==== Word Tower ====
+
+void game_tower(GameInfo@ gi) {
+	int target = lv_i(3, 15);
+	if (g_grade == 0) target = lv_i(2, 10);
+	if (!game_intro(gi.title, gi.how + keys_help(), "build a tower " + target + " blocks high")) return;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	int height = 0;
+	while (!g_game_stopped && height < target + 20) {
+		Q@ q = mk_mixed();
+		q.time_ms = question_ms(false);
+		g_status = "Your tower is " + height + " blocks high.";
+		int r = ask(q, "Tower: " + height + " blocks. Goal: " + target + ".");
+		if (r < 0) break;
+		if (r == 0) {
+			sfx("crash");
+			marshall("Crash! The tower fell down at " + height + " blocks.");
+			wait(1500);
+			break;
+		}
+		height++;
+		sfx("catch", 0, 80.0 + float(height) * 4.0);
+		if (height == target) cristy("You reached " + target + " blocks! Keep going to build it even higher!");
+	}
+	level_end(gi.title, height, "blocks", height >= target, "Your tower was " + height + " blocks high.");
+}
+
+// ==== Three Strikes ====
+
+void game_strikes(GameInfo@ gi) {
+	int target = lv_i(5, 25);
+	if (g_grade == 0) target = lv_i(4, 15);
+	if (!game_intro(gi.title, gi.how + keys_help(), "get " + target + " right before three strikes")) return;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	int right = 0;
+	int strikes = 0;
+	while (!g_game_stopped && strikes < 3 && right < target) {
+		Q@ q = mk_mixed();
+		q.time_ms = question_ms(false);
+		g_status = right + " right, " + strikes + " strikes.";
+		int r = ask(q, right + " right of " + target + ". Strikes: " + strikes + ".");
+		if (r < 0) break;
+		if (r == 1) right++;
+		else {
+			strikes++;
+			marshall(strikes == 3 ? "Strike three! You're out!" : "Strike " + strikes + "!");
+			wait(900);
+		}
+	}
+	level_end(gi.title, right, "right answers", right >= target, right + " right with " + strikes + " strikes.");
+}
+
+// ==== Hot Potato ====
+
+void game_hotpotato(GameInfo@ gi) {
+	int target = lv_i(3, 12);
+	int start_ms = int(lv_f(15000, 7000));
+	if (g_grade <= 1) start_ms += 5000;
+	if (!game_intro(gi.title, gi.how + keys_help(), "pass the potato " + target + " times")) return;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	int passes = 0;
+	int ms = start_ms;
+	while (!g_game_stopped && passes < target) {
+		Q@ q = mk_mixed();
+		q.time_ms = ms;
+		q.after = "";
+		sfx("whoosh");
+		g_status = passes + " passes. You have " + (ms / 1000) + " seconds for this one.";
+		int r = ask(q, "Passes: " + passes + ". Time: " + (ms / 1000) + " seconds.");
+		if (r < 0) break;
+		if (r == 0) {
+			sfx("splash");
+			marshall("Ouch! The potato got too hot!");
+			wait(1200);
+			break;
+		}
+		passes++;
+		cristy("Pass it back!");
+		ms -= 1000;
+		if (ms < 4000) ms = 4000;
+	}
+	level_end(gi.title, passes, "passes", passes >= target, "You passed the potato " + passes + " times.");
+}
+
+// ==== Beat Marshall ====
+
+void game_beatmarshall(GameInfo@ gi) {
+	int rounds = lv_i(5, 10);
+	float skill = lv_f(0.35, 0.85);
+	if (!game_intro(gi.title, gi.how + keys_help(), "get more right than Marshall in " + rounds + " rounds")) return;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	int you = 0;
+	int him = 0;
+	for (int i = 0; i < rounds && !g_game_stopped; i++) {
+		g_status = "You " + you + ", Marshall " + him + ". Round " + (i + 1) + " of " + rounds + ".";
+		Q@ q = mk_mixed();
+		q.time_ms = question_ms(false);
+		int r = ask(q, "You " + you + ". Marshall " + him + ".");
+		if (r < 0) break;
+		you += r;
+		// Marshall's turn.
+		bool got = float(random(0, 999)) / 1000.0 < skill;
+		marshall("My turn! Let me think. Beep, boop, beep...");
+		if (!game_wait(1400)) break;
+		if (got) {
+			him++;
+			sfx("right");
+			marshall("I got mine right!");
+		} else {
+			sfx("wrong");
+			marshall("Oh no, I got mine wrong!");
+		}
+		if (!game_wait(900)) break;
+		cristy("You have " + you + ", Marshall has " + him + ".");
+		if (!game_wait(900)) break;
+	}
+	bool won = you > him;
+	if (!g_game_stopped) {
+		if (won) marshall("You beat me! Great job!");
+		else if (you == him) marshall("A tie! So close!");
+		else marshall("I won this time! Try again!");
+		wait(1200);
+	}
+	level_end(gi.title, you, "right answers", won, "You " + you + ", Marshall " + him + ".");
+}

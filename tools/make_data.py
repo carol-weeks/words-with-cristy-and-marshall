@@ -444,6 +444,67 @@ SENTENCES = {
 }
 
 
+# Proper nouns (names of one special person, place or thing) and common nouns.
+PROPER = ["Texas", "Monday", "July", "Paris", "Sarah", "Africa", "Florida", "Friday", "London", "Mexico", "December", "Michael", "Canada", "Tuesday", "Chicago", "Emma", "Ohio", "March", "Japan", "Saturn"]
+COMMON = ["city", "day", "month", "river", "girl", "country", "state", "boy", "planet", "school", "dog", "teacher", "lake", "mountain", "street", "book", "ocean", "tree", "house", "song"]
+
+# grade | two words with the same letters
+ANAGRAMS = {
+1: ["cat|act", "top|pot", "ear|are", "tea|eat"],
+2: ["stop|pots", "save|vase", "meat|team", "evil|live"],
+3: ["listen|silent", "earth|heart", "night|thing", "below|elbow"],
+4: ["state|taste", "dusty|study", "angel|glean", "lemon|melon"],
+5: ["master|stream", "cinema|iceman", "danger|garden", "secure|rescue"],
+6: ["triangle|integral", "parental|paternal", "creative|reactive", "dormitory|dirtyroom"],
+}
+
+# grade | sentence without its last mark | the mark (period, question mark, exclamation mark)
+PUNCT = {
+0: ["I like cake|period", "Do you like dogs|question mark", "Wow, look at that|exclamation mark"],
+2: ["Where is my hat|question mark", "The sun is hot today|period", "Watch out for the car|exclamation mark", "Can we go to the park|question mark"],
+3: ["What time does the movie start|question mark", "My sister plays the violin|period", "Hooray, we won the game|exclamation mark", "Have you ever seen a volcano|question mark"],
+4: ["Why do birds migrate in the fall|question mark", "The citizens voted for a new mayor|period", "That was the best concert ever|exclamation mark"],
+5: ["How does inflation affect prices|question mark", "The protagonist finally returned home|period", "What an eloquent speech that was|exclamation mark"],
+6: ["Is the algorithm efficient enough|question mark", "The lecture covered epistemology|period", "What a brilliant juxtaposition|exclamation mark"],
+}
+
+# Silly Story Maker: grade | story. Blanks are in braces, like {animal}.
+STORIES = {
+0: ["One day a {color} {animal} ate a big {food}. It said {silly sound}! Then it went to sleep in a {thing}.",
+    "My {animal} likes to {action word}. It is very {describing word}. We play with a {color} {thing} every day."],
+1: ["At the zoo I saw a {describing word} {animal} eating {food}. It jumped on a {thing} and yelled {silly sound}!",
+    "My best friend {name} has a pet {animal} named {silly name}. It can {action word} faster than a {thing}!"],
+2: ["Last summer, {name} went to the {place} with a {describing word} {animal}. They ate {number} bowls of {food} and laughed until their {body part} hurt.",
+    "The teacher brought a {color} {thing} to school. When she opened it, {number} {animal}s jumped out and began to {action word} around the room!"],
+3: ["Breaking news! A {describing word} {animal} has been spotted at the {place}. Witnesses say it was wearing a {color} {thing} and singing about {food}. Scientists are {feeling} and plan to {action word} it tomorrow.",
+    "On my journey to the {place}, I packed {number} {food}s, a {describing word} map, and my lucky {thing}. Halfway there, a {animal} stole my {body part} warmer! I shouted {silly sound} and chased it for {number} miles."],
+4: ["Dear Diary, today our class did a science experiment. My hypothesis was that a {describing word} {animal} could {action word} for {number} minutes. Instead, it turned {color} and ate the teacher's {food}. Everyone was {feeling}.",
+    "The mayor of {place} has made a new law: every citizen must carry a {color} {thing} and {action word} twice a day. Anyone caught eating {food} on Tuesdays will be turned into a {animal}!"],
+5: ["In a shocking turn of events, the {describing word} protagonist, {name}, discovered that the ancient {thing} was really a {animal} in disguise. Filled with {feeling} feelings, {name} decided to {action word} all the way to the {place}, carrying only {number} pieces of {food}.",
+    "Our school's new motto is: Always {action word}, never {action word}. The principal explained it while wearing a {color} {thing} on {body part}, which most students found {describing word}."],
+6: ["Abstract: This paper explores the {describing word} relationship between {food} and the {animal} population of {place}. Using {number} interviews and one {color} {thing}, we conclude that most professors would rather {action word} than grade papers. Further research is {feeling}.",
+    "Welcome to orientation! At this university, every freshman must {action word} across the {place} while holding a {describing word} {thing}. The dean, {name}, will reward the winner with {number} years of free {food}."],
+}
+
+# Suggestions for each kind of blank (on a phone, and for anyone who wants
+# Marshall to pick). Comma separated; plain words may be split by spaces.
+STORY_WORDS = {
+"animal": "giraffe penguin hippo kangaroo octopus llama hamster dinosaur",
+"food": "spaghetti pickle pancake taco broccoli cupcake meatball popcorn",
+"color": "purple orange green pink silver golden blue red",
+"thing": "trampoline toaster umbrella bathtub skateboard teapot backpack sock",
+"action word": "dance wiggle sneeze hop gallop tiptoe yodel cartwheel",
+"describing word": "sparkly grumpy enormous tiny fuzzy squishy brave sneaky",
+"silly sound": "boing kapow yikes wahoo ribbit splat zoinks beep",
+"name": "Cristy Marshall Josh Carol Bob Luna Max Zoe",
+"silly name": "Sir Wiggles,Captain Fluff,Noodle,Pickles,Professor Beans",
+"place": "moon library swimming pool castle volcano supermarket jungle bakery",
+"number": "three,seven,twelve,forty-two,one hundred,nine,five,a million",
+"body part": "elbow nose knee ear toe belly eyebrow chin",
+"feeling": "excited confused grumpy amazed nervous delighted puzzled sleepy",
+}
+
+
 def esc(s):
     return s.replace("\\", "\\\\").replace('"', '\\"')
 
@@ -481,6 +542,11 @@ def main():
                         ("DATA_SUFFIXES", SUFFIXES), ("DATA_PLURALS", PLURALS),
                         ("DATA_PAST", PAST), ("DATA_SENTENCES", SENTENCES)):
         arr(name, ["%d|%s" % (g, x) for g, xs in table.items() for x in xs])
+    arr("DATA_PROPER", PROPER)
+    arr("DATA_COMMON", COMMON)
+    for name, table in (("DATA_ANAGRAMS", ANAGRAMS), ("DATA_PUNCT", PUNCT), ("DATA_STORIES", STORIES)):
+        arr(name, ["%d|%s" % (g, x) for g, xs in table.items() for x in xs])
+    arr("DATA_STORY_WORDS", ["%s|%s" % (k, v if "," in v else ",".join(v.split())) for k, v in STORY_WORDS.items()])
     path = os.path.join(os.path.dirname(__file__), "..", "src", "word_data.nvgt")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(out))

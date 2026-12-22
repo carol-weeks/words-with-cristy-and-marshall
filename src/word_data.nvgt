@@ -534,3 +534,132 @@ string[] DATA_SENTENCES = {
 	"6|Entropy in a closed system always increases.",
 	"6|The novel captured the zeitgeist of its era."
 };
+
+string[] DATA_PROPER = {
+	"Texas",
+	"Monday",
+	"July",
+	"Paris",
+	"Sarah",
+	"Africa",
+	"Florida",
+	"Friday",
+	"London",
+	"Mexico",
+	"December",
+	"Michael",
+	"Canada",
+	"Tuesday",
+	"Chicago",
+	"Emma",
+	"Ohio",
+	"March",
+	"Japan",
+	"Saturn"
+};
+
+string[] DATA_COMMON = {
+	"city",
+	"day",
+	"month",
+	"river",
+	"girl",
+	"country",
+	"state",
+	"boy",
+	"planet",
+	"school",
+	"dog",
+	"teacher",
+	"lake",
+	"mountain",
+	"street",
+	"book",
+	"ocean",
+	"tree",
+	"house",
+	"song"
+};
+
+string[] DATA_ANAGRAMS = {
+	"1|cat|act",
+	"1|top|pot",
+	"1|ear|are",
+	"1|tea|eat",
+	"2|stop|pots",
+	"2|save|vase",
+	"2|meat|team",
+	"2|evil|live",
+	"3|listen|silent",
+	"3|earth|heart",
+	"3|night|thing",
+	"3|below|elbow",
+	"4|state|taste",
+	"4|dusty|study",
+	"4|angel|glean",
+	"4|lemon|melon",
+	"5|master|stream",
+	"5|cinema|iceman",
+	"5|danger|garden",
+	"5|secure|rescue",
+	"6|triangle|integral",
+	"6|parental|paternal",
+	"6|creative|reactive",
+	"6|dormitory|dirtyroom"
+};
+
+string[] DATA_PUNCT = {
+	"0|I like cake|period",
+	"0|Do you like dogs|question mark",
+	"0|Wow, look at that|exclamation mark",
+	"2|Where is my hat|question mark",
+	"2|The sun is hot today|period",
+	"2|Watch out for the car|exclamation mark",
+	"2|Can we go to the park|question mark",
+	"3|What time does the movie start|question mark",
+	"3|My sister plays the violin|period",
+	"3|Hooray, we won the game|exclamation mark",
+	"3|Have you ever seen a volcano|question mark",
+	"4|Why do birds migrate in the fall|question mark",
+	"4|The citizens voted for a new mayor|period",
+	"4|That was the best concert ever|exclamation mark",
+	"5|How does inflation affect prices|question mark",
+	"5|The protagonist finally returned home|period",
+	"5|What an eloquent speech that was|exclamation mark",
+	"6|Is the algorithm efficient enough|question mark",
+	"6|The lecture covered epistemology|period",
+	"6|What a brilliant juxtaposition|exclamation mark"
+};
+
+string[] DATA_STORIES = {
+	"0|One day a {color} {animal} ate a big {food}. It said {silly sound}! Then it went to sleep in a {thing}.",
+	"0|My {animal} likes to {action word}. It is very {describing word}. We play with a {color} {thing} every day.",
+	"1|At the zoo I saw a {describing word} {animal} eating {food}. It jumped on a {thing} and yelled {silly sound}!",
+	"1|My best friend {name} has a pet {animal} named {silly name}. It can {action word} faster than a {thing}!",
+	"2|Last summer, {name} went to the {place} with a {describing word} {animal}. They ate {number} bowls of {food} and laughed until their {body part} hurt.",
+	"2|The teacher brought a {color} {thing} to school. When she opened it, {number} {animal}s jumped out and began to {action word} around the room!",
+	"3|Breaking news! A {describing word} {animal} has been spotted at the {place}. Witnesses say it was wearing a {color} {thing} and singing about {food}. Scientists are {feeling} and plan to {action word} it tomorrow.",
+	"3|On my journey to the {place}, I packed {number} {food}s, a {describing word} map, and my lucky {thing}. Halfway there, a {animal} stole my {body part} warmer! I shouted {silly sound} and chased it for {number} miles.",
+	"4|Dear Diary, today our class did a science experiment. My hypothesis was that a {describing word} {animal} could {action word} for {number} minutes. Instead, it turned {color} and ate the teacher's {food}. Everyone was {feeling}.",
+	"4|The mayor of {place} has made a new law: every citizen must carry a {color} {thing} and {action word} twice a day. Anyone caught eating {food} on Tuesdays will be turned into a {animal}!",
+	"5|In a shocking turn of events, the {describing word} protagonist, {name}, discovered that the ancient {thing} was really a {animal} in disguise. Filled with {feeling} feelings, {name} decided to {action word} all the way to the {place}, carrying only {number} pieces of {food}.",
+	"5|Our school's new motto is: Always {action word}, never {action word}. The principal explained it while wearing a {color} {thing} on {body part}, which most students found {describing word}.",
+	"6|Abstract: This paper explores the {describing word} relationship between {food} and the {animal} population of {place}. Using {number} interviews and one {color} {thing}, we conclude that most professors would rather {action word} than grade papers. Further research is {feeling}.",
+	"6|Welcome to orientation! At this university, every freshman must {action word} across the {place} while holding a {describing word} {thing}. The dean, {name}, will reward the winner with {number} years of free {food}."
+};
+
+string[] DATA_STORY_WORDS = {
+	"animal|giraffe,penguin,hippo,kangaroo,octopus,llama,hamster,dinosaur",
+	"food|spaghetti,pickle,pancake,taco,broccoli,cupcake,meatball,popcorn",
+	"color|purple,orange,green,pink,silver,golden,blue,red",
+	"thing|trampoline,toaster,umbrella,bathtub,skateboard,teapot,backpack,sock",
+	"action word|dance,wiggle,sneeze,hop,gallop,tiptoe,yodel,cartwheel",
+	"describing word|sparkly,grumpy,enormous,tiny,fuzzy,squishy,brave,sneaky",
+	"silly sound|boing,kapow,yikes,wahoo,ribbit,splat,zoinks,beep",
+	"name|Cristy,Marshall,Josh,Carol,Bob,Luna,Max,Zoe",
+	"silly name|Sir Wiggles,Captain Fluff,Noodle,Pickles,Professor Beans",
+	"place|moon,library,swimming,pool,castle,volcano,supermarket,jungle,bakery",
+	"number|three,seven,twelve,forty-two,one hundred,nine,five,a million",
+	"body part|elbow,nose,knee,ear,toe,belly,eyebrow,chin",
+	"feeling|excited,confused,grumpy,amazed,nervous,delighted,puzzled,sleepy"
+};

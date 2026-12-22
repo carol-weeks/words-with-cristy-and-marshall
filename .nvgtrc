@@ -3,8 +3,8 @@
 output_basename = WordsWithCristyAndMarshall
 product_name = Words with Cristy and Marshall
 product_identifier = com.sonagroop.wordfun
-product_version = 1.2.0
-product_version_semantic = 1.2.0
+product_version = 2.0.0
+product_version_semantic = 2.0.0
 windows_bundle = 3
 
 [scripting]

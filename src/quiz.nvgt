@@ -234,7 +234,7 @@ int ask_typed_inner(Q@ q, const string&in score, const string&in say_again) {
 		string ch = get_characters();
 		for (uint i = 0; i < ch.length(); i++) {
 			string c = ch.substr(i, 1).lower();
-			if (ALPHABET.find(c) >= 0 || c == " " || c == "-" || c == "'") {
+			if (ALPHABET.find(c) >= 0 || c == " " || c == "-" || c == "'" || c == "." || c == "," || c == "?" || c == "!") {
 				text += c;
 				say(c == " " ? "space" : c, true);
 			}
@@ -254,7 +254,8 @@ int ask_typed_inner(Q@ q, const string&in score, const string&in say_again) {
 				say("Type the word first. Down arrow hears it again.", true);
 				continue;
 			}
-			if (text.trim_whitespace() == q.typed.lower()) {
+			// Capitals and punctuation do not matter, only the letters and spaces.
+			if (clean_words(text) == clean_words(q.typed)) {
 				sfx("right");
 				cristy(pick(cristy_praise) + " " + spelled(q.typed) + ". " + q.after);
 				wait(1200);

@@ -253,8 +253,13 @@ class Screen {
 		top_bar();
 		float y = 84;
 		for (uint i = 0; i < g_pic.lines.length(); i++) {
-			text(g_pic.lines[i], 20, y, i == 0 ? 0xFFFFFF : 0xFFE082, i == 0 ? font_big : font_normal);
-			y += (i == 0) ? 46 : 32;
+			// Long lines, like a whole silly story, wrap to fit the window.
+			text_font@ f = i == 0 ? font_big : font_normal;
+			string[]@ parts = wrap(g_pic.lines[i], float(width) - 40, f);
+			for (uint k = 0; k < parts.length() && y < float(height) - 170; k++) {
+				text(parts[k], 20, y, i == 0 ? 0xFFFFFF : 0xFFE082, f);
+				y += (i == 0) ? 46 : 32;
+			}
 		}
 		uint c = g_pic.color;
 		if (g_pic.spots > 0) {

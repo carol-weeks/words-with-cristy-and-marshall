@@ -927,7 +927,7 @@ WORD_FUN = ["menu_move.wav", "menu_select.wav", "menu_edge.wav", "menu_open.wav"
             "saved.wav", "deleted.wav", "game_start.wav", "game_over.wav", "new_best.wav", "tick.wav",
             "wrong.wav", "pause.wav", "bump.wav", "card_flip.wav", "card_note.wav", "match.wav",
             "no_match.wav", "sign_in.wav", "splash.wav", "cristy.wav", "marshall.wav", "right.wav",
-            "clue.wav", "slip.wav", "whoosh.wav", "catch.wav", "miss.wav", "time_up.wav"]
+            "clue.wav", "slip.wav", "whoosh.wav", "catch.wav", "miss.wav", "time_up.wav", "crash.wav"]
 
 
 def main():

@@ -1,4 +1,4 @@
-// Words with Cristy & Marshall: the 40 word games. Each works in every grade, from Pre-K to
+// Words with Cristy & Marshall: the first 40 word games (more_games.nvgt has the other 60). Each works in every grade, from Pre-K to
 // College, with 100 levels in each grade. Most are question rounds (see
 // quiz.nvgt); Memory Match, Robot Rescue, Catch the Word and Sentence
 // Builder have their own play.
@@ -673,7 +673,8 @@ void run_level(const string&in id, int level) {
 	else if (id == "longest") run_quiz(gi, @mk_longest);
 	else if (id == "clues") run_quiz(gi, @mk_clues);
 	else if (id == "pos") run_quiz(gi, @mk_pos);
-	else run_quiz(gi, @mk_spelledout);
+	else if (id == "spelledout") run_quiz(gi, @mk_spelledout);
+	else if (!run_more(id, gi)) run_quiz(gi, @mk_trivia);
 }
 
 // Choose a level, play it, then go on to the next one or try again.

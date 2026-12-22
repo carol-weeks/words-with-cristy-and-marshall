@@ -8,9 +8,10 @@
 #include "words.nvgt"
 #include "quiz.nvgt"
 #include "word_games.nvgt"
+#include "more_games.nvgt"
 #include "profiles.nvgt"
 
-const string VERSION = "1.2.0";
+const string VERSION = "2.0.0";
 const string APP_NAME = "Words with Cristy & Marshall";
 
 string g_folder;           // where this player's scores and settings are kept
@@ -136,7 +137,7 @@ void grade_menu() {
 void games_menu() {
 	int focus = 0;
 	while (true) {
-		menu@ m = make_menu("40 word games, " + grade_name(g_grade) + ". The first three are Word Trivia, Word Memory Match and Definition Match." + nav_hint());
+		menu@ m = make_menu("100 word games, " + grade_name(g_grade) + ". The first three are Word Trivia, Word Memory Match and Definition Match. Silly Story Maker is number 41." + nav_hint());
 		for (uint i = 0; i < g_games.length(); i++) {
 			string pid = g_games[i].id + "@" + g_grade;
 			m.add_item((i + 1) + ". " + g_games[i].title + ", " + g_progress.levels_passed(pid) + " of 100 passed", g_games[i].id);
@@ -168,7 +169,7 @@ void meet_robots() {
 	marshall("And I'm Marshall! I'm Cristy's best robot buddy. I help when an answer is tricky. In any game, press H and I'll take away a wrong answer for you. Just don't leave me hanging in Robot Rescue!");
 	wait_speech(10000);
 	g_screen.draw_game();
-	cristy("Together we have 40 word games, for everyone from Pre-K to College. Let's have fun with words!");
+	cristy("Together we have 100 word games, for everyone from Pre-K to College. Let's have fun with words!");
 	wait_speech(6000);
 	g_pic.active = false;
 }
@@ -216,7 +217,7 @@ void settings_menu() {
 
 void help_menu() {
 	string[] lines = {
-		APP_NAME + ", version " + VERSION + ": 40 word games for every level, from Pre-K to College.",
+		APP_NAME + ", version " + VERSION + ": 100 word games for every level, from Pre-K to College.",
 		"Use the Up and Down arrows to read this help one line at a time. Escape goes back.",
 		"Cristy is a pink robot who asks the questions. You hear a bright chirp when she talks. Marshall is a blue robot who cheers you on and helps. You hear a low boop when he talks.",
 		"Sign in: each player chooses their name, with a PIN if they want one. Your grade, open levels and best scores are saved for you.",
@@ -230,6 +231,8 @@ void help_menu() {
 		"Sentence Builder: choose the words of the sentence in the right order.",
 		"Lightning Round: answer as many as you can in one minute.",
 		"The games: Word Trivia, Word Memory Match, Definition Match, What's the Word, Spelling Bee, Marshall's Mix-Up, Missing Letter, Unscramble, First Letter, Last Letter, Rhyme Time, Same Meaning, Opposites, Odd One Out, Word Groups, Letter Count, Syllable Clap, Vowel Hunt, ABC Order, Robot Rescue, Word Chain, Compound Builder, Plural Power, Past Tense Time Machine, Fill the Blank, Typing Race, Backwards Words, Hidden Words, Word Ladder, True or False, Sound-Alikes, Prefix Power, Suffix Shop, Longest Word, Lightning Round, Clue Detective, Part of Speech, Spelled Out, Catch the Word, and Sentence Builder.",
+		"Games 41 to 100: Silly Story Maker, Vowel or Consonant, Middle Letter, Letter Tiles, Letter Spot, Double Trouble, Proper Noun Picker, Letter After, Letter Before, Alphabet Gap, Consonant Count, Vowel Starter, Same First Letter, Same Last Letter, ABC Last, ABC Sorter, Exact Length, Most Vowels, Anagram Match, Count the Words, Punctuation Picker, Same or Opposite, Opposite Pairs, Synonym Pairs, Riddle Me This, Use It Right, Sentence Spy, Group Builder, Compound Split, Compound Finder, Prefix Builder, Suffix Builder, One of Many, Back to Today, Rhyme Odd One Out, Syllable Finder, Most Syllables, More Letters, Spell It Backwards, Mystery Word, Letter Counter, Finish the Word, Word Starts, Word Endings, Word Math, Copy Cat, Sentence Typing, Rhyme Memory, Opposite Memory, Word Recall, Catch the Rhyme, Catch the Letter, Catch the Action, Cristy Says, Spelling Lightning, Meaning Lightning, Word Tower, Three Strikes, Hot Potato, and Beat Marshall.",
+		"Silly Story Maker: Cristy asks for words, like an animal or a food, without telling you the story. Type a word, or use Up and Down to hear Marshall's ideas and Enter to choose one. Then she reads your silly story. R hears it again. Your stories are saved in silly-stories.txt in your player folder.",
 		"Surprise Me lets Cristy pick a game for you.",
 		"On a phone: swipe to move and double tap to choose. Press Back to go back. To play with TalkBack on, pause TalkBack first, so swipes reach the game. Tap and hold to hear the score.",
 		"Primary owners: Joshua Hildebrand and Carol Weeks. Made with NVGT, the NonVisual Gaming Toolkit."
@@ -250,7 +253,7 @@ bool main_menu() {
 		m.intro_interrupt = false;
 		g_screen.subheading = g_player.name + ", " + grade_name(g_grade) + ". " + g_progress.summary();
 		g_screen.heading = APP_NAME;
-		m.add_item("Play: 40 word games", "games");
+		m.add_item("Play: 100 word games", "games");
 		m.add_item("Surprise me: Cristy picks a game", "surprise");
 		m.add_item("Grade: " + grade_name(g_grade) + ". Change it", "grade");
 		m.add_item("Meet Cristy and Marshall", "meet");

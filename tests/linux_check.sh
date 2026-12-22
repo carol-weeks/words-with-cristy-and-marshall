@@ -4,7 +4,8 @@
 # stand-in for Linda. Nothing reaches your screen, speakers or the screen
 # reader you are using.
 # It makes a player, chooses a grade, plays Word Trivia, Word Memory Match,
-# Spelling Bee and Robot Rescue, and saves pictures in tests/shots/.
+# Spelling Bee, Robot Rescue and Silly Story Maker, and saves pictures in
+# tests/shots/.
 # Run: nix-shell -p 'python3.withPackages(p:[p.pygobject3])' dbus xvfb pulseaudio xdotool imagemagick --run tests/linux_check.sh
 # It tests result/bin/word-fun, so run nix-build first.
 set -u
@@ -72,7 +73,20 @@ for l in e a s t r o; do xdotool type "$l"; sleep 1.2; done
 import -window root "$SHOTS/8-rescue.png"
 k F2; sleep 1.5
 k Escape; sleep 1; k Down Down Return; sleep 2
-k Escape; sleep 1.5; k Escape; sleep 1.5; k Escape; sleep 1.5; k Down Return; sleep 3   # games, main menu, quit? yes
+k Escape; sleep 1.5                                  # What next: back to the games
+for i in $(seq 1 21); do xdotool key Down; sleep 0.15; done; k Return; sleep 1.5   # Silly Story Maker (game 41)
+k Return; sleep 1.5; k Return; sleep 5               # level 1, Start
+# Type a word for each blank, then one of Marshall's ideas, until the story is read.
+n=0
+for w in zebra purple spaghetti wiggle grumpy kapow Bob seven elbow amazed giggle pickle; do
+  grep -q "Here is your silly story" "$LOG" && break
+  n=$((n+1))
+  if [ $n = 3 ]; then k Down Return; else xdotool type --delay 60 "$w"; sleep 0.5; k Return; fi
+  sleep 3
+done
+import -window root "$SHOTS/9-silly.png"
+sleep 14; k Return; sleep 3                          # story read; go on
+k Escape; sleep 1.5; k Escape; sleep 1.5; k Escape; sleep 1.5; k Down Return; sleep 4   # What next, games, main menu, quit? yes
 cp "$LOG" "$SHOTS/spoken.txt"
 echo "--- spoken"; tail -n 30 "$LOG"
 echo "--- app log"; tail -5 "$T/app.log"
@@ -85,6 +99,8 @@ grep -q "Row 1, card" "$LOG" || { echo "MISSING: memory"; fail=1; }
 grep -q "Spell " "$LOG" || { echo "MISSING: spelling"; fail=1; }
 grep -q "x deleted\|z deleted" "$LOG" || { echo "MISSING: backspace"; fail=1; }
 grep -Eq "rope slips|Yes! " "$LOG" || { echo "MISSING: rescue"; fail=1; }
+grep -q "Here is your silly story" "$LOG" || { echo "MISSING: silly story"; fail=1; }
+[ -s "$XDG_DATA_HOME/SonaGroop/WordFun/players/Tester/silly-stories.txt" ] || { echo "MISSING: saved silly story"; fail=1; }
 grep -q "Bye bye" "$LOG" || { echo "MISSING: goodbye"; fail=1; }
 [ -f "$XDG_DATA_HOME/SonaGroop/WordFun/players/Tester/progress.txt" ] || { echo "MISSING: saved progress"; fail=1; }
 grep -q "grade=3" "$XDG_DATA_HOME/SonaGroop/WordFun/players/Tester/settings.cfg" || { echo "MISSING: saved grade"; fail=1; }

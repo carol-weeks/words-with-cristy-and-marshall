@@ -10,7 +10,7 @@
 , libpulseaudio, alsa-lib, pipewire, speechd-minimal, udev, libdecor }:
 
 let
-  version = "1.2.0";
+  version = "2.0.0";
   libs = [ dbus.lib libarchive.lib libx11 libxext libxcursor libxi libxrandr
     libxfixes libxscrnsaver libxrender libxinerama libxkbcommon wayland libGL
     libpulseaudio alsa-lib pipewire speechd-minimal udev.out libdecor ];
@@ -19,7 +19,7 @@ in stdenv.mkDerivation {
   inherit version;
   src = if bundle != null then bundle else fetchurl {
     url = "https://github.com/jhdrummer3/words-with-cristy-and-marshall/releases/download/v${version}/WordsWithCristyAndMarshall-Linux.tar.gz";
-    hash = "sha256-u+1RZxoislPWi1qXZ3cwpwZ7Bag+EQn+b37oCSUwat4=";
+    hash = lib.fakeHash;
   };
   sourceRoot = ".";
   nativeBuildInputs = [ makeWrapper ];
@@ -38,7 +38,7 @@ in stdenv.mkDerivation {
     runHook postInstall
   '';
   meta = {
-    description = "40 talking word games from Pre-K to College, with Cristy and Marshall the robots";
+    description = "100 talking word games from Pre-K to College, with Cristy and Marshall the robots";
     homepage = "https://github.com/jhdrummer3/words-with-cristy-and-marshall";
     license = lib.licenses.agpl3Plus;
     platforms = [ "x86_64-linux" ];

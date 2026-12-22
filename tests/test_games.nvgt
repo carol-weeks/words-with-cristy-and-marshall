@@ -29,8 +29,9 @@ void check_q(Q@ q, const string&in where) {
 
 void main() {
 	load_words();
+	add_more_games();
 	collect_all_words();
-	check(g_games.length() == 40, "40 games, found " + g_games.length());
+	check(g_games.length() == 100, "100 games, found " + g_games.length());
 	check(g_words.length() == 210, "210 words, found " + g_words.length());
 	for (int g = 0; g < GRADES; g++) {
 		check(words_for(g).length() >= 25, "grade " + g + " has enough words");
@@ -48,8 +49,8 @@ void main() {
 		Word@ w = g_words[random(0, g_words.length() - 1)];
 		check(misspell(w.word) != w.word, "misspell changes " + w.word);
 	}
-	QMaker@[] makers = {@mk_trivia, @mk_define, @mk_whatword, @mk_spell, @mk_mixup, @mk_missing, @mk_unscramble, @mk_firstletter, @mk_lastletter, @mk_rhyme, @mk_synonym, @mk_opposite, @mk_oddone, @mk_category, @mk_count, @mk_syllable, @mk_vowels, @mk_abc, @mk_chain, @mk_compound, @mk_plural, @mk_past, @mk_blank, @mk_typing, @mk_backwards, @mk_hidden, @mk_ladder, @mk_truefalse, @mk_homophone, @mk_prefix, @mk_suffix, @mk_longest, @mk_any, @mk_clues, @mk_pos, @mk_spelledout};
-	string[] names = {"trivia", "define", "whatword", "spell", "mixup", "missing", "unscramble", "firstletter", "lastletter", "rhyme", "synonym", "opposite", "oddone", "category", "count", "syllable", "vowels", "abc", "chain", "compound", "plural", "past", "blank", "typing", "backwards", "hidden", "ladder", "truefalse", "homophone", "prefix", "suffix", "longest", "speed", "clues", "pos", "spelledout"};
+	QMaker@[] makers = {@mk_trivia, @mk_define, @mk_whatword, @mk_spell, @mk_mixup, @mk_missing, @mk_unscramble, @mk_firstletter, @mk_lastletter, @mk_rhyme, @mk_synonym, @mk_opposite, @mk_oddone, @mk_category, @mk_count, @mk_syllable, @mk_vowels, @mk_abc, @mk_chain, @mk_compound, @mk_plural, @mk_past, @mk_blank, @mk_typing, @mk_backwards, @mk_hidden, @mk_ladder, @mk_truefalse, @mk_homophone, @mk_prefix, @mk_suffix, @mk_longest, @mk_any, @mk_clues, @mk_pos, @mk_spelledout, @mk_vowelconsonant, @mk_middle, @mk_position, @mk_double, @mk_proper, @mk_nextletter, @mk_prevletter, @mk_alphagap, @mk_consonants, @mk_startvowel, @mk_samefirst, @mk_samelast, @mk_abclast, @mk_exactlength, @mk_mostvowels, @mk_anagram, @mk_sentencecount, @mk_punctuation, @mk_sameoropp, @mk_opppair, @mk_synpair, @mk_riddle, @mk_usage, @mk_spy, @mk_belongs, @mk_compsplit, @mk_compfind, @mk_prefixbuild, @mk_suffixbuild, @mk_singular, @mk_present, @mk_rhymeodd, @mk_sylfind, @mk_mostsyl, @mk_morelet, @mk_spellback, @mk_mystery, @mk_lettertimes, @mk_finish, @mk_startswith, @mk_endswith, @mk_wordmath, @mk_copycat, @mk_sentencetype, @mk_mixed, @mk_spellchoice};
+	string[] names = {"trivia", "define", "whatword", "spell", "mixup", "missing", "unscramble", "firstletter", "lastletter", "rhyme", "synonym", "opposite", "oddone", "category", "count", "syllable", "vowels", "abc", "chain", "compound", "plural", "past", "blank", "typing", "backwards", "hidden", "ladder", "truefalse", "homophone", "prefix", "suffix", "longest", "speed", "clues", "pos", "spelledout", "vowelconsonant", "middle", "position", "double", "proper", "nextletter", "prevletter", "alphagap", "consonants", "startvowel", "samefirst", "samelast", "abclast", "exactlength", "mostvowels", "anagram", "sentencecount", "punctuation", "sameoropp", "opppair", "synpair", "riddle", "usage", "spy", "belongs", "compsplit", "compfind", "prefixbuild", "suffixbuild", "singular", "present", "rhymeodd", "sylfind", "mostsyl", "morelet", "spellback", "mystery", "lettertimes", "finish", "startswith", "endswith", "wordmath", "copycat", "sentencetype", "mixed", "spellchoice"};
 	check(LEVELS == 100, "100 levels");
 	g_level = 1; check(stage() == 0 && !timed_level() && !hints_off(), "level 1 is Warm Up");
 	g_level = 31; check(stage() == 3 && timed_level() && question_ms(false) > 0, "level 31 has a timer");

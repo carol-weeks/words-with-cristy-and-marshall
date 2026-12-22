@@ -1,7 +1,7 @@
 Words with Cristy & Marshall
 ============================
 
-40 word games for every level, from Pre-K to College, with Cristy and
+100 word games for every level, from Pre-K to College, with Cristy and
 Marshall, two friendly robots. Everything is spoken, so it works with a
 screen reader (NVDA on Windows, Linda or Orca on Linux and Sona, TalkBack
 on Android), and there are pictures, mouse and touch for people who can see.
@@ -36,8 +36,8 @@ something new:
 10. Champion (91 to 100): the hardest levels of all.
 Every 10th level is Marshall's Challenge: you may miss only one.
 
-The 40 games
-------------
+The 100 games
+-------------
 1. Word Trivia: word questions about letters, spelling, meanings and books.
 2. Word Memory Match: find the pairs of word cards.
 3. Definition Match: choose what a word means.
@@ -78,6 +78,66 @@ The 40 games
 38. Spelled Out: which word did Cristy spell?
 39. Catch the Word: catch only the words in the group.
 40. Sentence Builder: put the words of a sentence in order.
+41. Silly Story Maker: give Cristy words, then hear your silly story.
+42. Vowel or Consonant: is the first letter a vowel or a consonant?
+43. Middle Letter: the letter in the middle of the word.
+44. Letter Tiles: build a word from mixed-up letter tiles.
+45. Letter Spot: which letter is first, second, third...?
+46. Double Trouble: find the word with a double letter.
+47. Proper Noun Picker: find the name of a special person, place or thing.
+48. Letter After: which letter comes next in the alphabet?
+49. Letter Before: which letter comes just before?
+50. Alphabet Gap: which letter is missing?
+51. Consonant Count: how many consonants?
+52. Vowel Starter: find the word that starts with a vowel.
+53. Same First Letter: find the word that starts the same.
+54. Same Last Letter: find the word that ends the same.
+55. ABC Last: which word comes last?
+56. ABC Sorter: put the words in ABC order.
+57. Exact Length: find the word with this many letters.
+58. Most Vowels: which word has the most vowels?
+59. Anagram Match: same letters, new word, like listen and silent.
+60. Count the Words: how many words in the sentence?
+61. Punctuation Picker: period, question mark, or exclamation mark?
+62. Same or Opposite: do the two words mean the same or the opposite?
+63. Opposite Pairs: which pair are opposites?
+64. Synonym Pairs: which pair mean the same?
+65. Riddle Me This: solve Cristy's word riddle.
+66. Use It Right: which sentence uses the word correctly?
+67. Sentence Spy: find the naming, action or describing word.
+68. Group Builder: which word goes with the other two?
+69. Compound Split: which two words make the big word?
+70. Compound Finder: find the compound word.
+71. Prefix Builder: add a beginning to make a new word.
+72. Suffix Builder: add an ending to make a new word.
+73. One of Many: the word for just one.
+74. Back to Today: the word for today, from the word for yesterday.
+75. Rhyme Odd One Out: which word does not rhyme?
+76. Syllable Finder: find the word with this many beats.
+77. Most Syllables: which word has the most beats?
+78. More Letters: which of two words is longer?
+79. Spell It Backwards: spell the word from the end.
+80. Mystery Word: first letter, last letter and length.
+81. Letter Counter: how many times is the letter in the word?
+82. Finish the Word: Cristy says the start of a word.
+83. Word Starts: find the word that starts with these letters.
+84. Word Endings: find the word that ends with these letters.
+85. Word Math: change one letter to make a new word.
+86. Copy Cat: type the word Cristy spells.
+87. Sentence Typing: type the whole sentence.
+88. Rhyme Memory: find the pairs of rhyming cards.
+89. Opposite Memory: find the pairs of opposite cards.
+90. Word Recall: remember Cristy's list of words.
+91. Catch the Rhyme: catch only the rhyming words.
+92. Catch the Letter: catch only the words that start with a letter.
+93. Catch the Action: catch only the action words.
+94. Cristy Says: catch only Cristy's words, never Marshall's!
+95. Spelling Lightning: right spellings for one minute.
+96. Meaning Lightning: meanings for one minute.
+97. Word Tower: how many right in a row?
+98. Three Strikes: keep going until three wrong.
+99. Hot Potato: answer before the potato burns.
+100. Beat Marshall: get more right than Marshall.
 
 Keys
 ----
@@ -95,6 +155,9 @@ Robot Rescue: type a letter, or pick one with Up and Down and press Enter.
 F2 says the word so far, F3 the meaning, F4 the letters you guessed.
 Catch the Word: Enter or Space catches a word.
 Clue Detective: C gives another clue.
+Silly Story Maker: type a word, or Up and Down for Marshall's ideas, then
+Enter. R hears your story again. Your stories are saved in
+silly-stories.txt in your player folder.
 
 On a phone: swipe to move and double tap to choose. Press Back to go back.
 To play with TalkBack on, pause TalkBack first so swipes reach the game.
