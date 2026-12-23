@@ -1043,11 +1043,13 @@ void game_speed(GameInfo@ gi) {
 	int need = lv_i(4, 14);
 	if (g_grade == 0) need = lv_i(3, 9);
 	if (boss_level()) need += 1;
-	if (!game_intro(gi.title, gi.how + keys_help(), "get " + need + " right in one minute")) return;
+	if (!game_intro(gi.title, gi.how + keys_help(), g_timers_on ? "get " + need + " right in one minute" : "get " + need + " right out of " + (need + 4))) return;
 	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
 	g_right = 0;
 	int asked = 0;
-	while (game_ms() < TOTAL && !g_game_stopped) {
+	// With timers off in Settings, the round is a set number of questions.
+	int untimed = need + 4;
+	while ((g_timers_on ? game_ms() < TOTAL : asked < untimed) && !g_game_stopped) {
 		Q@ q = mk_any();
 		q.after = "";
 		q.typed = "";
@@ -1058,7 +1060,7 @@ void game_speed(GameInfo@ gi) {
 		asked++;
 		g_right += r;
 	}
-	if (!g_game_stopped) {
+	if (!g_game_stopped && g_timers_on) {
 		sfx("time_up");
 		cristy("Time's up!");
 		wait(700);

@@ -86,7 +86,30 @@ for w in zebra purple spaghetti wiggle grumpy kapow Bob seven elbow amazed giggl
 done
 import -window root "$SHOTS/9-silly.png"
 sleep 14; k Return; sleep 3                          # story read; go on
-k Escape; sleep 1.5; k Escape; sleep 1.5; k Escape; sleep 1.5; k Down Return; sleep 4   # What next, games, main menu, quit? yes
+k Escape; sleep 1.5; k Escape; sleep 2                # What next, games: now the main menu
+k Down Return; sleep 2; k Return; sleep 5            # Crossword of the Day, Play
+k Down; sleep 1.5; k l; sleep 1.5; k h; sleep 2      # next clue, letters, a letter from Marshall
+import -window root "$SHOTS/10-crossword.png"
+k Return; sleep 3; xdotool type --delay 80 "zzz"; sleep 0.5; k Return; sleep 3   # a wrong answer
+k Escape; sleep 1; k Down Down Return; sleep 3       # pause, stop
+k Down Down Down Return; sleep 3                     # Daily goals and achievements
+k Escape; sleep 1.5
+for i in 1 2 3 4 5 6 7; do xdotool key Down; sleep 0.2; done; k Return; sleep 1.5   # Settings
+k Down Return; sleep 1.5; k Escape; sleep 1.5        # Question timers off
+k Return; sleep 2                                    # Play
+for i in $(seq 1 100); do xdotool key Down; sleep 0.08; done; k Return; sleep 1.5   # Word Search (101)
+k Return; sleep 1.5; k Return; sleep 6               # level 1, Start
+k r; sleep 1.5; k c; sleep 1.5; k w; sleep 1.5; k h; sleep 2.5
+k Right Down; sleep 0.8; k Return; sleep 1; k Right Right; sleep 0.8; k Return; sleep 2.5
+import -window root "$SHOTS/11-wordsearch.png"
+k Escape; sleep 1; k Down Down Return; sleep 3       # pause, stop
+k Escape; sleep 1.5                                  # What next: back to the games
+k Down Down Return; sleep 1.5                        # Word Hunt (103)
+k Return; sleep 1.5; k Return; sleep 7               # level 1, Start
+k Right; sleep 1; k Return; sleep 4; k Down Return; sleep 3; k l; sleep 2
+import -window root "$SHOTS/12-wordhunt.png"
+k Escape; sleep 1; k Down Down Return; sleep 3
+k Escape; sleep 1.5; k Escape; sleep 1.5; k Escape; sleep 1.5; k Down Return; sleep 4   # games, main menu, quit? yes
 cp "$LOG" "$SHOTS/spoken.txt"
 echo "--- spoken"; tail -n 30 "$LOG"
 echo "--- app log"; tail -5 "$T/app.log"
@@ -101,6 +124,18 @@ grep -q "x deleted\|z deleted" "$LOG" || { echo "MISSING: backspace"; fail=1; }
 grep -Eq "rope slips|Yes! " "$LOG" || { echo "MISSING: rescue"; fail=1; }
 grep -q "Here is your silly story" "$LOG" || { echo "MISSING: silly story"; fail=1; }
 [ -s "$XDG_DATA_HOME/SonaGroop/WordFun/players/Tester/silly-stories.txt" ] || { echo "MISSING: saved silly story"; fail=1; }
+grep -q "Crossword of the Day for" "$LOG" || { echo "MISSING: crossword of the day"; fail=1; }
+grep -Eq "(Across|Down), [0-9]+ letters" "$LOG" || { echo "MISSING: crossword clue"; fail=1; }
+grep -q "Marshall says: letter" "$LOG" || { echo "MISSING: crossword hint"; fail=1; }
+grep -q "Today's goals" "$LOG" || { echo "MISSING: daily goals"; fail=1; }
+grep -q "Timers off" "$LOG" || { echo "MISSING: timer setting"; fail=1; }
+grep -q "timers=0" "$XDG_DATA_HOME/SonaGroop/WordFun/players/Tester/settings.cfg" || { echo "MISSING: saved timer setting"; fail=1; }
+grep -q "Row 1:" "$LOG" || { echo "MISSING: word search row"; fail=1; }
+grep -q "Still hidden" "$LOG" || { echo "MISSING: word search list"; fail=1; }
+grep -q "starts in row" "$LOG" || { echo "MISSING: word search hint"; fail=1; }
+grep -q "you see" "$LOG" || { echo "MISSING: word hunt search"; fail=1; }
+grep -q "Still to find" "$LOG" || { echo "MISSING: word hunt list"; fail=1; }
+grep -q "Achievement unlocked" "$LOG" || { echo "MISSING: achievement"; fail=1; }
 grep -q "Bye bye" "$LOG" || { echo "MISSING: goodbye"; fail=1; }
 [ -f "$XDG_DATA_HOME/SonaGroop/WordFun/players/Tester/progress.txt" ] || { echo "MISSING: saved progress"; fail=1; }
 grep -q "grade=3" "$XDG_DATA_HOME/SonaGroop/WordFun/players/Tester/settings.cfg" || { echo "MISSING: saved grade"; fail=1; }

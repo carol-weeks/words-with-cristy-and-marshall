@@ -9,9 +9,11 @@
 #include "quiz.nvgt"
 #include "word_games.nvgt"
 #include "more_games.nvgt"
+#include "puzzles.nvgt"
+#include "goals.nvgt"
 #include "profiles.nvgt"
 
-const string VERSION = "2.0.0";
+const string VERSION = "2.1.0";
 const string APP_NAME = "Words with Cristy & Marshall";
 
 string g_folder;           // where this player's scores and settings are kept
@@ -25,6 +27,7 @@ void load_settings() {
 	g_volume = 0;
 	g_touch_mode = TOUCH_MODE_TAP;
 	g_grade = 2;
+	g_timers_on = true;
 	if (!file_exists(settings_path())) return;
 	string[]@ lines = file_get_contents(settings_path()).split("\n");
 	for (uint i = 0; i < lines.length(); i++) {
@@ -36,6 +39,7 @@ void load_settings() {
 		if (k == "volume") g_volume = parse_int(v);
 		else if (k == "touch_mode") g_touch_mode = parse_int(v);
 		else if (k == "grade") g_grade = parse_int(v);
+		else if (k == "timers") g_timers_on = v != "0";
 	}
 	if (g_volume < -30 || g_volume > 0) g_volume = 0;
 	if (g_touch_mode < 0 || g_touch_mode > 2) g_touch_mode = TOUCH_MODE_TAP;
@@ -43,7 +47,7 @@ void load_settings() {
 }
 
 void save_settings() {
-	file_put_contents(settings_path(), "volume=" + g_volume + "\ntouch_mode=" + g_touch_mode + "\ngrade=" + g_grade + "\n");
+	file_put_contents(settings_path(), "volume=" + g_volume + "\ntouch_mode=" + g_touch_mode + "\ngrade=" + g_grade + "\ntimers=" + (g_timers_on ? 1 : 0) + "\n");
 	sound_master_volume = float(g_volume);
 }
 
@@ -137,7 +141,7 @@ void grade_menu() {
 void games_menu() {
 	int focus = 0;
 	while (true) {
-		menu@ m = make_menu("100 word games, " + grade_name(g_grade) + ". The first three are Word Trivia, Word Memory Match and Definition Match. Silly Story Maker is number 41." + nav_hint());
+		menu@ m = make_menu("105 word games, " + grade_name(g_grade) + ". The first three are Word Trivia, Word Memory Match and Definition Match. Silly Story Maker is number 41, Word Search 101, Crossword 102, and Word Hunt 103." + nav_hint());
 		for (uint i = 0; i < g_games.length(); i++) {
 			string pid = g_games[i].id + "@" + g_grade;
 			m.add_item((i + 1) + ". " + g_games[i].title + ", " + g_progress.levels_passed(pid) + " of 100 passed", g_games[i].id);
@@ -169,7 +173,7 @@ void meet_robots() {
 	marshall("And I'm Marshall! I'm Cristy's best robot buddy. I help when an answer is tricky. In any game, press H and I'll take away a wrong answer for you. Just don't leave me hanging in Robot Rescue!");
 	wait_speech(10000);
 	g_screen.draw_game();
-	cristy("Together we have 100 word games, for everyone from Pre-K to College. Let's have fun with words!");
+	cristy("Together we have 105 word games, for everyone from Pre-K to College. Let's have fun with words!");
 	wait_speech(6000);
 	g_pic.active = false;
 }
@@ -194,6 +198,7 @@ void settings_menu() {
 	while (true) {
 		menu@ m = make_menu("Settings." + nav_hint());
 		m.add_item("Grade: " + grade_name(g_grade), "grade");
+		m.add_item("Question timers: " + (g_timers_on ? "on. Levels 31 and up, and the one-minute games, have a clock" : "off. No clock anywhere, take your time"), "timers");
 		m.add_item("Sound volume: " + (g_volume == 0 ? "loudest" : "" + g_volume), "volume");
 		if (!system_is_mobile) m.add_item("Touch screen: " + touch_mode_name(g_touch_mode), "touch");
 		if (system_is_mobile) m.add_item("Speech: " + speech_mode_name(g_speech_mode), "speech");
@@ -209,6 +214,10 @@ void settings_menu() {
 			string vc = run_menu(v);
 			if (vc != "") g_volume = parse_int(vc);
 		} else if (c == "touch") g_touch_mode = (g_touch_mode + 1) % 3;
+		else if (c == "timers") {
+			g_timers_on = !g_timers_on;
+			say(g_timers_on ? "Timers on." : "Timers off. Take your time!", true);
+		}
 		else if (c == "speech") set_speech_mode((g_speech_mode + 1) % 3);
 		save_settings();
 		sfx("saved");
@@ -217,7 +226,7 @@ void settings_menu() {
 
 void help_menu() {
 	string[] lines = {
-		APP_NAME + ", version " + VERSION + ": 100 word games for every level, from Pre-K to College.",
+		APP_NAME + ", version " + VERSION + ": 105 word games for every level, from Pre-K to College.",
 		"Use the Up and Down arrows to read this help one line at a time. Escape goes back.",
 		"Cristy is a pink robot who asks the questions. You hear a bright chirp when she talks. Marshall is a blue robot who cheers you on and helps. You hear a low boop when he talks.",
 		"Sign in: each player chooses their name, with a PIN if they want one. Your grade, open levels and best scores are saved for you.",
@@ -233,6 +242,12 @@ void help_menu() {
 		"The games: Word Trivia, Word Memory Match, Definition Match, What's the Word, Spelling Bee, Marshall's Mix-Up, Missing Letter, Unscramble, First Letter, Last Letter, Rhyme Time, Same Meaning, Opposites, Odd One Out, Word Groups, Letter Count, Syllable Clap, Vowel Hunt, ABC Order, Robot Rescue, Word Chain, Compound Builder, Plural Power, Past Tense Time Machine, Fill the Blank, Typing Race, Backwards Words, Hidden Words, Word Ladder, True or False, Sound-Alikes, Prefix Power, Suffix Shop, Longest Word, Lightning Round, Clue Detective, Part of Speech, Spelled Out, Catch the Word, and Sentence Builder.",
 		"Games 41 to 100: Silly Story Maker, Vowel or Consonant, Middle Letter, Letter Tiles, Letter Spot, Double Trouble, Proper Noun Picker, Letter After, Letter Before, Alphabet Gap, Consonant Count, Vowel Starter, Same First Letter, Same Last Letter, ABC Last, ABC Sorter, Exact Length, Most Vowels, Anagram Match, Count the Words, Punctuation Picker, Same or Opposite, Opposite Pairs, Synonym Pairs, Riddle Me This, Use It Right, Sentence Spy, Group Builder, Compound Split, Compound Finder, Prefix Builder, Suffix Builder, One of Many, Back to Today, Rhyme Odd One Out, Syllable Finder, Most Syllables, More Letters, Spell It Backwards, Mystery Word, Letter Counter, Finish the Word, Word Starts, Word Endings, Word Math, Copy Cat, Sentence Typing, Rhyme Memory, Opposite Memory, Word Recall, Catch the Rhyme, Catch the Letter, Catch the Action, Cristy Says, Spelling Lightning, Meaning Lightning, Word Tower, Three Strikes, Hot Potato, and Beat Marshall.",
 		"Silly Story Maker: Cristy asks for words, like an animal or a food, without telling you the story. Type a word, or use Up and Down to hear Marshall's ideas and Enter to choose one. Then she reads your silly story. R hears it again. Your stories are saved in silly-stories.txt in your player folder.",
+		"Word Search, game 101: a grid of letters with hidden words. Arrows move, and Cristy says each letter. Press Enter on the first letter of a word, move to its last letter, and press Enter again. R reads the row, C the column, P says where you are, W lists the words still hidden, H asks Marshall where a word starts, Backspace lets go of a first letter. Words run across first, then down, then diagonally, then backwards in the higher levels.",
+		"Crossword, game 102, and Crossword of the Day in the main menu: Up and Down go through the clues, Enter answers one. Type the word, or choose it on a phone. L says the letters you have from crossing words, H asks Marshall to show a letter, G reads the whole grid. Crossword of the Day gives everyone in your grade the same new puzzle each day, and counts how many days in a row you solve it.",
+		"Word Hunt, game 103: like a picture hunt, but with words. Search places in a scene, like the kitchen counter or the toy box. Left and Right move between places, Enter searches one, then choose the thing on your list or Nothing on my list. L says what you still need. Searches are limited.",
+		"Fill in the Blank: Type It, game 104, and Multiple Choice Mix, game 105.",
+		"Daily goals and achievements, in the main menu: three new goals every day, like play 3 different games or solve the Crossword of the Day, and 21 achievements to unlock. Cristy tells you when you finish a goal or unlock an achievement.",
+		"Settings, Question timers: turn the clock off everywhere. With timers off, the one-minute games become a set number of questions.",
 		"Surprise Me lets Cristy pick a game for you.",
 		"On a phone: swipe to move and double tap to choose. Press Back to go back. To play with TalkBack on, pause TalkBack first, so swipes reach the game. Tap and hold to hear the score.",
 		"Primary owners: Joshua Hildebrand and Carol Weeks. Made with NVGT, the NonVisual Gaming Toolkit."
@@ -246,15 +261,17 @@ void help_menu() {
 // The main menu for the player who is signed in. Returns true to quit,
 // false when the player signed out.
 bool main_menu() {
-	cristy("Hi, " + g_player.name + "! Cristy and Marshall are ready to play. Your grade is " + grade_name(g_grade) + ".", false);
+	cristy("Hi, " + g_player.name + "! Cristy and Marshall are ready to play. Your grade is " + grade_name(g_grade) + ". " + goals_text(), false);
 	wait(300);
 	while (true) {
 		menu@ m = make_menu("Main menu." + nav_hint());
 		m.intro_interrupt = false;
 		g_screen.subheading = g_player.name + ", " + grade_name(g_grade) + ". " + g_progress.summary();
 		g_screen.heading = APP_NAME;
-		m.add_item("Play: 100 word games", "games");
+		m.add_item("Play: 105 word games", "games");
+		m.add_item("Crossword of the Day: " + (g_progress.get("daily." + today_number() + "." + g_grade) > 0 ? "solved today" : "a new puzzle today"), "daily");
 		m.add_item("Surprise me: Cristy picks a game", "surprise");
+		m.add_item("Daily goals and achievements: " + goals_short(), "goals");
 		m.add_item("Grade: " + grade_name(g_grade) + ". Change it", "grade");
 		m.add_item("Meet Cristy and Marshall", "meet");
 		m.add_item("Player: " + g_player.name + ". Progress, sign out, PIN", "player");
@@ -273,6 +290,8 @@ bool main_menu() {
 		if (ch == "quit") return true;
 		if (ch == "games") games_menu();
 		else if (ch == "surprise") surprise();
+		else if (ch == "daily") crossword_of_the_day();
+		else if (ch == "goals") goals_menu();
 		else if (ch == "grade") grade_menu();
 		else if (ch == "meet") meet_robots();
 		else if (ch == "player") {

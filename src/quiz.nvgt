@@ -37,6 +37,7 @@ class Q {
 	int time_ms = 0;        // 0 for no time limit
 	bool hint_used = false;
 	string[] clues;         // more clues, given one at a time with C
+	bool reveal = true;     // say the right answer after a wrong one
 }
 
 funcdef Q@ QMaker();
@@ -109,6 +110,7 @@ void show_q(Q@ q, int focus, const string&in score) {
 // Asks one question. Returns 1 right, 0 wrong, -1 when the game was stopped.
 int ask(Q@ q, const string&in score) {
 	int focus = 0;
+	if (!g_timers_on) q.time_ms = 0;
 	show_q(q, -1, score);
 	cristy(q.prompt + " " + (system_is_mobile ? "Swipe" : "Arrows") + " for the answers.");
 	clear_keys();
@@ -197,6 +199,11 @@ int ask(Q@ q, const string&in score) {
 				return 1;
 			}
 			sfx("wrong");
+			if (!q.reveal) {
+				marshall(pick(marshall_oops) + " Try another clue, or try again.");
+				wait(1000);
+				return 0;
+			}
 			marshall(pick(marshall_oops) + " The answer is " + q.choices[q.answer] + "." + (q.after.empty() ? "" : " " + q.after));
 			wait(1600);
 			return 0;
@@ -215,6 +222,7 @@ int ask_typed(Q@ q, const string&in score, const string&in say_again) {
 }
 
 int ask_typed_inner(Q@ q, const string&in score, const string&in say_again) {
+	if (!g_timers_on) q.time_ms = 0;
 	string text = "";
 	g_pic.lines = {q.short_prompt.empty() ? q.prompt : q.short_prompt, score, "Your answer: "};
 	g_pic.choices.resize(0);

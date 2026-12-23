@@ -1,0 +1,439 @@
+// Words with Cristy & Marshall: daily goals, achievements, the timer
+// setting, and three more games: Word Hunt, Fill in the Blank: Type It, and
+// Multiple Choice Mix.
+//
+// Daily goals: three new goals each day, the same for every player. They
+// are counted from what you play that day, and finishing all three counts
+// a goal day.
+// Achievements: about 20 awards for things like passing levels, trying
+// many games, keeping a crossword streak, or building a tall Word Tower.
+// Both are kept in each player's progress.txt.
+
+// ---- The timer setting ----
+
+bool g_timers_on = true;
+
+// ---- What you did today ----
+
+int g_today = 0;
+
+string today_key(const string&in what) { return "today." + today_number() + "." + what; }
+
+void add_today(const string&in what, int n) {
+	g_progress.data.set(today_key(what), g_progress.get(today_key(what)) + n);
+}
+
+int distinct_today() {
+	string prefix = "today." + today_number() + ".g.";
+	int n = 0;
+	string[]@ keys = g_progress.data.get_keys();
+	for (uint i = 0; i < keys.length(); i++) if (keys[i].substr(0, prefix.length()) == prefix) n++;
+	return n;
+}
+
+// Called at the end of every level (game_kit.nvgt).
+void record_activity(const string&in game_and_grade, int level, int score, bool passed) {
+	int at = game_and_grade.find("@");
+	string game = at > 0 ? game_and_grade.substr(0, at) : game_and_grade;
+	if (game == "daily") return;
+	add_today("levels", 1);
+	add_today("points", score);
+	if (passed) {
+		add_today("passed", 1);
+		if (level % 10 == 0) add_today("challenge", 1);
+		if (game == "wordsearch" || game == "wordhunt") add_today("found_all", 1);
+	}
+	g_progress.data.set(today_key("g." + game), 1);
+	if (game == "silly" && passed) g_progress.data.set("stories", g_progress.get("stories") + 1);
+	g_progress.save();
+	check_goals(true);
+	check_achievements(true);
+}
+
+// ---- Daily goals ----
+
+string goals_short() {
+	Goal@[]@ gs = todays_goals();
+	int done = 0;
+	for (uint i = 0; i < gs.length(); i++) if (goal_done(gs[i])) done++;
+	return done + " of 3 goals done today, " + achievements_count() + " achievements";
+}
+
+class Goal {
+	string text;
+	string what;   // which count
+	int target;
+}
+
+Goal@[]@ todays_goals() {
+	Goal@[] all;
+	int easy = g_grade <= 1 ? 1 : 0;
+	all.insert_last(make_goal("Play 3 levels of any game", "levels", 3));
+	all.insert_last(make_goal("Pass " + (2 - easy) + " levels", "passed", 2 - easy));
+	all.insert_last(make_goal("Play 3 different games", "distinct", 3));
+	all.insert_last(make_goal("Score " + (25 - easy * 10) + " points in all", "points", 25 - easy * 10));
+	all.insert_last(make_goal("Solve the Crossword of the Day", "daily", 1));
+	all.insert_last(make_goal("Make a silly story in Silly Story Maker", "g.silly", 1));
+	all.insert_last(make_goal("Pass a Marshall's Challenge level, any level ending in 0", "challenge", 1));
+	all.insert_last(make_goal("Find every word in a Word Search or a Word Hunt", "found_all", 1));
+	// Three goals, picked by the date, so everyone has the same ones today.
+	Rng rng(uint(today_number() * 13 + 7));
+	Goal@[] picked;
+	while (picked.length() < 3) {
+		Goal@ g = all[rng.next(0, all.length() - 1)];
+		bool have = false;
+		for (uint i = 0; i < picked.length(); i++) if (picked[i] is g) have = true;
+		if (!have) picked.insert_last(g);
+	}
+	return picked;
+}
+
+Goal@ make_goal(const string&in text, const string&in what, int target) {
+	Goal g;
+	g.text = text;
+	g.what = what;
+	g.target = target;
+	return g;
+}
+
+int goal_count(Goal@ g) {
+	if (g.what == "distinct") return distinct_today();
+	if (g.what == "daily") return g_progress.get("daily." + today_number() + "." + g_grade) > 0 ? 1 : 0;
+	return g_progress.get(today_key(g.what));
+}
+
+bool goal_done(Goal@ g) { return goal_count(g) >= g.target; }
+
+string goals_text() {
+	Goal@[]@ gs = todays_goals();
+	string s = "";
+	int done = 0;
+	for (uint i = 0; i < gs.length(); i++) {
+		int n = goal_count(gs[i]);
+		if (n > gs[i].target) n = gs[i].target;
+		bool ok = goal_done(gs[i]);
+		if (ok) done++;
+		s += (i + 1) + ". " + gs[i].text + ": " + (ok ? "done!" : n + " of " + gs[i].target) + ". ";
+	}
+	return "Today's goals, " + done + " of 3 done. " + s;
+}
+
+// Tells you when a goal is finished, and when all three are.
+void check_goals(bool announce) {
+	Goal@[]@ gs = todays_goals();
+	int done = 0;
+	for (uint i = 0; i < gs.length(); i++) {
+		string key = today_key("goal" + i);
+		if (goal_done(gs[i])) {
+			done++;
+			if (g_progress.get(key) == 0) {
+				g_progress.data.set(key, 1);
+				if (announce) {
+					sfx("new_best");
+					cristy("Daily goal done: " + gs[i].text + "!", false);
+					wait(1500);
+				}
+			}
+		}
+	}
+	if (done == 3 && g_progress.get(today_key("allgoals")) == 0) {
+		g_progress.data.set(today_key("allgoals"), 1);
+		g_progress.data.set("goaldays", g_progress.get("goaldays") + 1);
+		if (announce) {
+			sfx("new_best");
+			marshall("Marshall says: You finished all of today's goals! That's " + g_progress.get("goaldays") + (g_progress.get("goaldays") == 1 ? " goal day." : " goal days in all."), false);
+			wait(2500);
+		}
+	}
+	g_progress.save();
+}
+
+// ---- Achievements ----
+
+class Achievement {
+	string id;
+	string name;
+	string about;
+	Achievement() {}
+	Achievement(const string&in i, const string&in n, const string&in a) { id = i; name = n; about = a; }
+}
+
+Achievement@[] g_achievements = {
+	Achievement("first", "First Steps", "Pass your first level."),
+	Achievement("pass10", "Getting Going", "Pass 10 levels."),
+	Achievement("pass50", "Word Climber", "Pass 50 levels."),
+	Achievement("pass100", "Hundred Club", "Pass 100 levels."),
+	Achievement("pass500", "Word Legend", "Pass 500 levels."),
+	Achievement("games10", "Explorer", "Play 10 different games."),
+	Achievement("games50", "Adventurer", "Play 50 different games."),
+	Achievement("gamesall", "Tried Them All", "Play every game at least once."),
+	Achievement("grades3", "Grade Hopper", "Play in 3 different grades."),
+	Achievement("challenge", "Challenge Champ", "Pass a Marshall's Challenge level."),
+	Achievement("stage4", "Beat the Clock", "Pass a level in stage 4 or higher, level 31 and up."),
+	Achievement("champion", "Champion", "Pass level 100 of any game."),
+	Achievement("stories5", "Storyteller", "Make 5 silly stories."),
+	Achievement("streak3", "Puzzle Habit", "Solve the Crossword of the Day 3 days in a row."),
+	Achievement("streak7", "Puzzle Week", "Solve the Crossword of the Day 7 days in a row."),
+	Achievement("goals1", "Goal Getter", "Finish all of a day's goals."),
+	Achievement("goals7", "Goal Star", "Finish all the daily goals on 7 days."),
+	Achievement("lightning", "Lightning Fast", "Pass a level of Lightning Round, Spelling Lightning or Meaning Lightning."),
+	Achievement("finder", "Sharp Eyes", "Find every word in a Word Search or a Word Hunt."),
+	Achievement("crossword", "Crossword Solver", "Solve a crossword."),
+	Achievement("tower15", "Sky High", "Build a Word Tower 15 blocks high.")
+};
+
+bool has_achievement(const string&in id) { return g_progress.get("ach." + id) > 0; }
+
+int achievements_count() {
+	int n = 0;
+	for (uint i = 0; i < g_achievements.length(); i++) if (has_achievement(g_achievements[i].id)) n++;
+	return n;
+}
+
+bool achievement_earned(const string&in id) {
+	string[]@ keys = g_progress.data.get_keys();
+	if (id == "first") return g_progress.total_passed() >= 1;
+	if (id == "pass10") return g_progress.total_passed() >= 10;
+	if (id == "pass50") return g_progress.total_passed() >= 50;
+	if (id == "pass100") return g_progress.total_passed() >= 100;
+	if (id == "pass500") return g_progress.total_passed() >= 500;
+	if (id == "games10" || id == "games50" || id == "gamesall" || id == "grades3") {
+		string[] games;
+		string[] grades;
+		for (uint i = 0; i < keys.length(); i++) {
+			if (keys[i].substr(0, 7) != "played.") continue;
+			string rest = keys[i].substr(7);
+			int at = rest.find("@");
+			if (at <= 0) continue;
+			string g = rest.substr(0, at);
+			if (g != "daily" && games.find(g) < 0) games.insert_last(g);
+			string gr = rest.substr(at + 1);
+			if (grades.find(gr) < 0) grades.insert_last(gr);
+		}
+		if (id == "games10") return games.length() >= 10;
+		if (id == "games50") return games.length() >= 50;
+		if (id == "gamesall") return games.length() >= g_games.length();
+		return grades.length() >= 3;
+	}
+	if (id == "challenge" || id == "stage4" || id == "champion" || id == "lightning" || id == "finder" || id == "crossword") {
+		for (uint i = 0; i < keys.length(); i++) {
+			if (keys[i].substr(0, 7) != "passed.") continue;
+			int dot = last_dot(keys[i]);
+			int level = parse_int(keys[i].substr(dot + 1));
+			string game = keys[i].substr(7, dot - 7);
+			int at = game.find("@");
+			if (at > 0) game = game.substr(0, at);
+			if (id == "challenge" && level % 10 == 0) return true;
+			if (id == "stage4" && level >= 31) return true;
+			if (id == "champion" && level >= 100) return true;
+			if (id == "lightning" && (game == "speed" || game == "spelllight" || game == "meaninglight")) return true;
+			if (id == "finder" && (game == "wordsearch" || game == "wordhunt")) return true;
+			if (id == "crossword" && game == "crossword") return true;
+		}
+		if (id == "crossword") {
+			for (uint i = 0; i < keys.length(); i++) if (keys[i].substr(0, 6) == "daily." && keys[i].find("streak") < 0 && keys[i].find("last") < 0) return true;
+		}
+		return false;
+	}
+	if (id == "stories5") return g_progress.get("stories") >= 5;
+	if (id == "streak3" || id == "streak7") {
+		for (int g = 0; g < GRADES; g++) if (g_progress.get("daily_streak." + g) >= (id == "streak3" ? 3 : 7)) return true;
+		return false;
+	}
+	if (id == "goals1") return g_progress.get("goaldays") >= 1;
+	if (id == "goals7") return g_progress.get("goaldays") >= 7;
+	if (id == "tower15") {
+		for (uint i = 0; i < keys.length(); i++) {
+			if (keys[i].substr(0, 11) != "best.tower@") continue;
+			int v = g_progress.get(keys[i]);
+			if (v >= 15) return true;
+		}
+		return false;
+	}
+	return false;
+}
+
+int last_dot(const string&in s) {
+	for (int i = int(s.length()) - 1; i >= 0; i--) if (s.substr(i, 1) == ".") return i;
+	return -1;
+}
+
+void check_achievements(bool announce) {
+	bool unlocked_new = false;
+	for (uint i = 0; i < g_achievements.length(); i++) {
+		Achievement@ a = g_achievements[i];
+		if (has_achievement(a.id) || !achievement_earned(a.id)) continue;
+		g_progress.data.set("ach." + a.id, 1);
+		unlocked_new = true;
+		if (announce) {
+			sfx("new_best");
+			cristy("Achievement unlocked: " + a.name + "! " + a.about, false);
+			wait(2200);
+		}
+	}
+	if (unlocked_new) g_progress.save();
+}
+
+void goals_menu() {
+	check_goals(false);
+	check_achievements(false);
+	while (true) {
+		menu@ m = make_menu("Daily goals and achievements. " + goals_text() + nav_hint());
+		Goal@[]@ gs = todays_goals();
+		for (uint i = 0; i < gs.length(); i++) {
+			int n = goal_count(gs[i]);
+			if (n > gs[i].target) n = gs[i].target;
+			m.add_item("Goal " + (i + 1) + ": " + gs[i].text + ". " + (goal_done(gs[i]) ? "Done!" : n + " of " + gs[i].target + "."), "g");
+		}
+		m.add_item("Goal days in all: " + g_progress.get("goaldays"), "g");
+		m.add_item("Achievements: " + achievements_count() + " of " + g_achievements.length() + " unlocked. Hear them", "ach");
+		m.add_item("Go back", "back");
+		string c = run_menu(m);
+		if (c == "" || c == "back") return;
+		if (c == "ach") {
+			menu@ am = make_menu(achievements_count() + " of " + g_achievements.length() + " achievements unlocked." + nav_hint());
+			for (uint i = 0; i < g_achievements.length(); i++) {
+				Achievement@ a = g_achievements[i];
+				am.add_item(a.name + ": " + (has_achievement(a.id) ? "unlocked! " : "not yet. ") + a.about, a.id);
+			}
+			am.add_item("Go back", "back");
+			run_menu(am);
+		}
+	}
+}
+
+// ==== Word Hunt ====
+// Like a picture hunt, but with words. A scene has places to search, like
+// the counter or the fridge. Left and Right move between places, Enter
+// searches one, and Cristy says what is there. Choose the thing on your
+// list, or "Nothing on my list". L says what you still need. Searches are
+// limited, so think before you look!
+
+class HuntSpot {
+	string place;
+	string[] things;
+	string[] clues;
+}
+
+void game_wordhunt(GameInfo@ gi) {
+	string[] scenes;
+	for (uint i = 0; i < DATA_SCENES.length(); i++) {
+		string s = DATA_SCENES[i].split("|")[0];
+		if (scenes.find(s) < 0) scenes.insert_last(s);
+	}
+	string scene = scenes[random(0, scenes.length() - 1)];
+	HuntSpot@[] spots;
+	for (uint i = 0; i < DATA_SCENES.length(); i++) {
+		string[]@ f = DATA_SCENES[i].split("|");
+		if (f[0] != scene) continue;
+		HuntSpot h;
+		h.place = f[1];
+		string[]@ items = f[2].split(",");
+		for (uint k = 0; k < items.length(); k++) {
+			int eq = items[k].find("=");
+			h.things.insert_last(items[k].substr(0, eq));
+			h.clues.insert_last(items[k].substr(eq + 1));
+		}
+		spots.insert_last(h);
+	}
+	int want = lv_i(2, 6);
+	if (g_grade == 0) want = lv_i(2, 4);
+	// What to find: never two from one place at first, so you must search more.
+	string[] targets;
+	string[] target_clues;
+	int[] order;
+	for (uint i = 0; i < spots.length(); i++) order.insert_last(i);
+	for (int i = int(order.length()) - 1; i > 0; i--) {
+		int j = random(0, i);
+		int t = order[i]; order[i] = order[j]; order[j] = t;
+	}
+	for (uint i = 0; int(targets.length()) < want; i = (i + 1) % order.length()) {
+		HuntSpot@ h = spots[order[i]];
+		int k = random(0, h.things.length() - 1);
+		if (targets.find(h.things[k]) >= 0) continue;
+		targets.insert_last(h.things[k]);
+		target_clues.insert_last(h.clues[k]);
+	}
+	bool by_clue = g_grade >= 3 || (g_grade == 2 && g_level > 50);
+	int searches = want + lv_i(6, 1);
+	if (boss_level()) searches = want;
+	string list_text = "";
+	for (uint i = 0; i < targets.length(); i++) list_text += by_clue ? (i + 1) + ": " + target_clues[i] + ". " : (i == 0 ? "" : ", ") + a_or_an(targets[i]);
+	list_text = list_text.trim_whitespace();
+	string how = "You are in the " + scene.lower() + ". There are " + spots.length() + " places to search. Left and Right move between them, and Enter searches one: Cristy says what is there. Then choose the thing on your list, or Nothing on my list. L says what you still need to find. You have " + searches + " searches, so think before you look!";
+	if (!game_intro(gi.title, how, by_clue ? "find the " + targets.length() + " things in these clues. " + list_text : "find " + list_text)) return;
+	g_pic.reset(gi.title + ": " + scene + ", " + grade_name(g_grade), gi.color);
+	g_pic.spots = spots.length();
+	int pos = 0;
+	int found = 0;
+	bool[] got(targets.length(), false);
+	cristy((by_clue ? "Find the things in these clues. " + list_text : "Find " + list_text + ".") + " You are at " + spots[0].place + ".");
+	clear_keys();
+	while (found < int(targets.length()) && searches > 0) {
+		if (!game_step()) break;
+		int a = arrow_pressed();
+		if (a == 1 || a == 2) {
+			if (pos > 0) { pos--; sfx("footsteps", spot_pan(pos, spots.length())); say(spots[pos].place, true); }
+			else sfx("bump");
+		}
+		if (a == 3 || a == 4) {
+			if (pos < int(spots.length()) - 1) { pos++; sfx("footsteps", spot_pan(pos, spots.length())); say(spots[pos].place, true); }
+			else sfx("bump");
+		}
+		if (key_pressed(KEY_L)) {
+			string need = "";
+			for (uint i = 0; i < targets.length(); i++) if (!got[i]) need += by_clue ? (i + 1) + ": " + target_clues[i] + ". " : (need.empty() ? "" : ", ") + a_or_an(targets[i]) + "";
+			say("Still to find: " + need.trim_whitespace() + (by_clue ? " " : ". ") + searches + " searches left.", true);
+		}
+		if (enter_pressed()) {
+			searches--;
+			HuntSpot@ h = spots[pos];
+			sfx("card_flip", spot_pan(pos, spots.length()));
+			string seen = "";
+			for (uint k = 0; k < h.things.length(); k++) seen += (k == 0 ? "" : (k == h.things.length() - 1 ? " and " : ", ")) + a_or_an(h.things[k]);
+			Q q;
+			q.prompt = "At " + h.place + " you see " + seen + ". Is one of them on your list?";
+			q.short_prompt = "At " + h.place + ": " + join(h.things, ", ");
+			q.choices = h.things;
+			q.choices.insert_last("Nothing on my list");
+			int right = -1;
+			for (uint k = 0; k < h.things.length(); k++) {
+				int ti = targets.find(h.things[k]);
+				if (ti >= 0 && !got[ti]) right = k;
+			}
+			q.answer = right >= 0 ? right : int(q.choices.length()) - 1;
+			q.reveal = false;
+			int r = ask(q, found + " of " + targets.length() + " found. " + searches + " searches left.");
+			g_pic.choices.resize(0);
+			if (r < 0) break;
+			if (r == 1 && right >= 0) {
+				got[targets.find(h.things[right])] = true;
+				found++;
+				sfx("match");
+				cristy("You found " + a_or_an(h.things[right]) + "! " + found + " of " + targets.length() + ".");
+			} else if (r == 1) say("Right, nothing you need is here. " + searches + " searches left.", true);
+			else if (right >= 0) marshall("Hmm, something on your list was right here! " + searches + " searches left.");
+		}
+		string[] labels(spots.length(), "");
+		labels[pos] = spots[pos].place;
+		g_pic.spot_labels = labels;
+		g_pic.player_spot = pos;
+		g_pic.lines = {found + " of " + targets.length() + " found, " + searches + " searches left", "Find: " + list_text};
+		g_status = found + " of " + targets.length() + " found. " + searches + " searches left. You are at " + spots[pos].place + ".";
+	}
+	bool all = found == int(targets.length());
+	level_end(gi.title, found, "things found", all, all ? "You found everything!" : "Out of searches.");
+}
+
+// ==== Fill in the Blank: Type It, and Multiple Choice Mix ====
+
+Q@ mk_blanktype() {
+	Word@ w = next_word();
+	if (!can_type()) return mk_blank();
+	Q q;
+	q.prompt = "Fill in the blank: " + w.sentence.replace("___", "blank", true) + " The missing word means " + w.meaning + ".";
+	q.short_prompt = w.sentence;
+	q.typed = w.word;
+	q.after = w.sentence.replace("___", w.word, true);
+	return q;
+}

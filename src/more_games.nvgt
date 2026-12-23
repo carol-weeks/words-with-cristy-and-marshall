@@ -6,6 +6,7 @@
 
 void add_more_games() {
 	if (g_games.length() > 40) return;
+	// Games 41 to 105.
 	GameInfo@[] more = {
 		GameInfo("silly", "Silly Story Maker", "Cristy asks you for words, like an animal, a food or an action word, but she does not tell you the story! Then she reads the silly story with your words in it. Type a word, or use Up and Down to hear Marshall's ideas and Enter to choose one.", 0xFF6F00),
 		GameInfo("vowelconsonant", "Vowel or Consonant", "Is the first letter of the word a vowel or a consonant? The vowels are a, e, i, o and u.", 0x7CB342),
@@ -66,7 +67,12 @@ void add_more_games() {
 		GameInfo("tower", "Word Tower", "Every right answer adds a block to your tower. How high can you build before one wrong answer knocks it over?", 0x8D6E63),
 		GameInfo("strikes", "Three Strikes", "Keep answering! Three wrong answers and you are out.", 0x424242),
 		GameInfo("hotpotato", "Hot Potato", "Marshall tosses you a hot potato with a word question. Answer before it burns! Each pass, the potato gets hotter and the time gets shorter.", 0xE65100),
-		GameInfo("beatmarshall", "Beat Marshall", "You and Marshall take turns answering word questions. Get more right than Marshall to win!", 0x1565C0)
+		GameInfo("beatmarshall", "Beat Marshall", "You and Marshall take turns answering word questions. Get more right than Marshall to win!", 0x1565C0),
+		GameInfo("wordsearch", "Word Search", "Find the hidden words in a grid of letters, by ear or by eye. Arrows move and Cristy says each letter. Enter on the first letter, then Enter on the last letter, circles a word.", 0x00838F),
+		GameInfo("crossword", "Crossword", "Solve a crossword by ear. Cristy reads each clue and tells you how many letters it has. Type the answer, or choose it on a phone. Crossing words give you letters.", 0x6A1B9A),
+		GameInfo("wordhunt", "Word Hunt", "Like a picture hunt, but with words! Search places in a scene, like the kitchen counter or the toy box, to find the things on your list. Left and Right move between places, Enter searches.", 0x558B2F),
+		GameInfo("blanktype", "Fill in the Blank: Type It", "A word is missing from the sentence. Type the missing word. On a phone, or in the first grades, choose it.", 0x0288D1),
+		GameInfo("mcmix", "Multiple Choice Mix", "A multiple choice quiz with every kind of word question: meanings, spelling, rhymes, opposites, letters and more.", 0x7B1FA2)
 	};
 	for (uint i = 0; i < more.length(); i++) g_games.insert_last(more[i]);
 }
@@ -768,6 +774,11 @@ bool run_more(const string&in id, GameInfo@ gi) {
 	else if (id == "strikes") game_strikes(gi);
 	else if (id == "hotpotato") game_hotpotato(gi);
 	else if (id == "beatmarshall") game_beatmarshall(gi);
+	else if (id == "wordsearch") game_wordsearch(gi);
+	else if (id == "crossword") game_crossword(gi);
+	else if (id == "wordhunt") game_wordhunt(gi);
+	else if (id == "blanktype") run_quiz(gi, @mk_blanktype);
+	else if (id == "mcmix") run_quiz(gi, @mk_mixed);
 	else if (id == "vowelconsonant") run_quiz(gi, @mk_vowelconsonant);
 	else if (id == "middle") run_quiz(gi, @mk_middle);
 	else if (id == "position") run_quiz(gi, @mk_position);
@@ -1315,11 +1326,12 @@ void game_minute(GameInfo@ gi, QMaker@ maker) {
 	int need = lv_i(4, 14);
 	if (g_grade == 0) need = lv_i(3, 9);
 	if (boss_level()) need += 1;
-	if (!game_intro(gi.title, gi.how + keys_help(), "get " + need + " right in one minute")) return;
+	if (!game_intro(gi.title, gi.how + keys_help(), g_timers_on ? "get " + need + " right in one minute" : "get " + need + " right out of " + (need + 4))) return;
 	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
 	int right = 0;
 	int asked = 0;
-	while (game_ms() < TOTAL && !g_game_stopped) {
+	int untimed = need + 4;
+	while ((g_timers_on ? game_ms() < TOTAL : asked < untimed) && !g_game_stopped) {
 		Q@ q = maker();
 		q.after = "";
 		q.time_ms = TOTAL - game_ms();
@@ -1329,7 +1341,7 @@ void game_minute(GameInfo@ gi, QMaker@ maker) {
 		asked++;
 		right += r;
 	}
-	if (!g_game_stopped) {
+	if (!g_game_stopped && g_timers_on) {
 		sfx("time_up");
 		cristy("Time's up!");
 		wait(700);

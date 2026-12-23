@@ -312,6 +312,7 @@ class Screen {
 						else if (g_pic.grid_marks[k] == 2) bg = 0x6D4C41;
 					}
 					if (k < int(g_pic.grid_marks.length()) && g_pic.grid_marks[k] == 2) continue;
+					if (k < int(g_pic.grid_marks.length()) && g_pic.grid_marks[k] == 3) bg = 0xFF7043;
 					if (xx == g_pic.grid_x && yy == g_pic.grid_y) bg = 0xFFD54F;
 					rect(gx + float(xx) * size + 1, sy + float(yy) * size + 1, size - 2, size - 2, bg);
 					if (k < int(g_pic.grid_labels.length()) && !g_pic.grid_labels[k].empty())

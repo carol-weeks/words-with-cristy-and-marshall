@@ -505,6 +505,48 @@ STORY_WORDS = {
 }
 
 
+# Word Hunt: scene | place in the scene | things there, each "thing=clue".
+# In the first grades you look for the thing's name; later, for its clue.
+SCENES = [
+"Kitchen|the counter|toaster=it makes bread warm and crunchy,cup=something you drink from,spoon=you eat soup with it",
+"Kitchen|the fridge|milk=a white drink from cows,cheese=a yellow food made from milk,egg=a hen lays it",
+"Kitchen|the sink|sponge=it soaks up water for washing,soap=it makes bubbles and gets things clean,towel=a cloth to dry things",
+"Kitchen|the table|plate=a flat dish for food,fork=it has points for picking up food,napkin=you wipe your mouth with it",
+"Kitchen|the cupboard|flour=powder for baking bread,honey=sweet and sticky, made by bees,pan=you cook food in it on the stove",
+"Kitchen|the oven|pizza=flat bread with cheese on top,cake=a sweet treat for birthdays,mitt=it keeps your hand safe from heat",
+"Park|the bench|newspaper=it has the news printed on it,pigeon=a gray bird that walks around the city,umbrella=it keeps the rain off you",
+"Park|the slide|ladder=you climb up it, step by step,kite=it flies on a string in the wind,ball=a round toy to throw and kick",
+"Park|the pond|duck=a bird that swims and quacks,frog=a green animal that hops,lily=a flower that floats on water",
+"Park|the big tree|squirrel=a furry animal with a bushy tail,nest=a bird's home made of twigs,acorn=the nut of an oak tree",
+"Park|the sandbox|bucket=you carry sand or water in it,shovel=you dig with it,truck=a toy that carries loads",
+"Park|the path|bicycle=it has two wheels and pedals,dog=a pet that barks,leaf=it falls from trees in autumn",
+"Classroom|your desk|pencil=you write with it and can erase it,eraser=it rubs out pencil marks,ruler=you measure with it",
+"Classroom|the bookshelf|dictionary=a book that tells what words mean,atlas=a book of maps,globe=a round map of the Earth",
+"Classroom|the board|marker=a thick pen for the board,clock=it tells the time,calendar=it shows the days and months",
+"Classroom|the cubbies|backpack=a bag you carry on your back,lunchbox=you carry your lunch in it,jacket=a coat you wear when it is cool",
+"Classroom|the window|plant=a living thing that grows in a pot,blinds=they cover the window to block light,fish=it swims in a tank",
+"Classroom|the teacher's desk|apple=a crunchy red or green fruit,stapler=it joins papers together,scissors=you cut paper with them",
+"Beach|the towel|sunglasses=they protect your eyes from bright sun,sunscreen=lotion that stops sunburn,book=you read it",
+"Beach|the sandcastle|shell=a hard home left by a sea animal,flag=a cloth on a pole,crab=it walks sideways and has claws",
+"Beach|the cooler|lemonade=a sweet and sour yellow drink,sandwich=food between two slices of bread,ice=frozen water",
+"Beach|the waves|surfboard=you ride waves on it,dolphin=a smart sea animal that jumps,seaweed=a green plant from the sea",
+"Beach|the big umbrella|chair=a seat with a back,radio=it plays music and news,hat=you wear it on your head",
+"Beach|the rocks|starfish=a sea animal shaped like a star,seagull=a white bird at the beach,pebble=a small smooth stone",
+"Bedroom|the bed|pillow=a soft thing for your head,blanket=it keeps you warm in bed,teddy=a soft toy bear",
+"Bedroom|the closet|shoes=you wear them on your feet,dress=clothing in one piece, with a skirt,hanger=clothes hang on it",
+"Bedroom|the toy box|puzzle=pieces that fit together into a picture,robot=a machine that can move by itself,drum=you beat it to make music",
+"Bedroom|the dresser|socks=you wear them inside your shoes,brush=you smooth your hair with it,mirror=you see yourself in it",
+"Bedroom|the shelf|trophy=a prize for winning,lamp=it gives light,camera=it takes pictures",
+"Bedroom|under the bed|slipper=a soft shoe for indoors,flashlight=a small light you carry,marble=a small glass ball",
+"Zoo|the lion den|lion=a big cat with a mane,bone=a hard white part inside a body,rock=a big hard stone",
+"Zoo|the monkey house|monkey=it swings from trees,banana=a long yellow fruit,rope=a thick string for climbing",
+"Zoo|the penguin pool|penguin=a black and white bird that cannot fly,fish=it swims and has fins,iceberg=a huge piece of floating ice",
+"Zoo|the gift shop|postcard=a card with a picture, for mailing,keychain=it holds your keys together,map=a drawing that shows where places are",
+"Zoo|the snack stand|popcorn=puffed corn you eat as a snack,pretzel=a twisted salty snack,juice=a drink made from fruit",
+"Zoo|the bird cage|parrot=a colorful bird that can copy words,feather=birds are covered in them,owl=a bird awake at night",
+]
+
+
 def esc(s):
     return s.replace("\\", "\\\\").replace('"', '\\"')
 
@@ -546,6 +588,7 @@ def main():
     arr("DATA_COMMON", COMMON)
     for name, table in (("DATA_ANAGRAMS", ANAGRAMS), ("DATA_PUNCT", PUNCT), ("DATA_STORIES", STORIES)):
         arr(name, ["%d|%s" % (g, x) for g, xs in table.items() for x in xs])
+    arr("DATA_SCENES", SCENES)
     arr("DATA_STORY_WORDS", ["%s|%s" % (k, v if "," in v else ",".join(v.split())) for k, v in STORY_WORDS.items()])
     path = os.path.join(os.path.dirname(__file__), "..", "src", "word_data.nvgt")
     with open(path, "w", encoding="utf-8") as f:

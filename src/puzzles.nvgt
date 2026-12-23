@@ -1,0 +1,677 @@
+// Words with Cristy & Marshall: Word Search and Crossword, made to be played
+// by ear as well as by eye.
+//
+// Word Search: arrows move over the letter grid and Cristy says each letter.
+// Enter on the first letter of a word, then Enter on its last letter, circles
+// it. R reads the row, C the column, P says where you are, W lists the words
+// still hidden, H asks Marshall where a word starts, Backspace lets go of a
+// first letter. Words run across in the first levels, then also down, then
+// diagonally, then backwards.
+//
+// Crossword: Up and Down go through the clues, like "3 Down, 5 letters: a
+// large world that moves around a star". Enter answers the clue: type the
+// word (or choose it on a phone and in the first grades). L says the letters
+// you have from crossing words, H asks Marshall to show a letter, G reads the
+// whole grid. Crossword of the Day, in the main menu, gives everyone in a
+// grade the same new puzzle each day, and counts the days in a row.
+
+// A small random number maker with a seed, so a day's puzzle is the same
+// for everyone.
+class Rng {
+	uint seed;
+	Rng(uint s) { seed = s == 0 ? 12345 : s; }
+	int next(int lo, int hi) {
+		seed = seed * 1103515245 + 12345;
+		uint r = (seed >> 8) & 0xFFFFFF;
+		return lo + int(r % uint(hi - lo + 1));
+	}
+}
+
+void rng_shuffle(Rng@ r, string[]@ a) {
+	for (int i = int(a.length()) - 1; i > 0; i--) {
+		int j = r.next(0, i);
+		string t = a[i];
+		a[i] = a[j];
+		a[j] = t;
+	}
+}
+
+string only_letters(const string&in w) {
+	string o = "";
+	string l = w.lower();
+	for (uint i = 0; i < l.length(); i++) if (ALPHABET.find(l.substr(i, 1)) >= 0) o += l.substr(i, 1);
+	return o;
+}
+
+string cell_key(int r, int c) { return r + "," + c; }
+
+string dict_get(dictionary@ d, const string&in k) {
+	if (!d.exists(k)) return "";
+	string v;
+	d.get(k, v);
+	return v;
+}
+
+// ==== Word Search ====
+
+class Hidden {
+	string word;
+	int row;
+	int col;
+	int dr;
+	int dc;
+	bool found = false;
+}
+
+string dir_name(int dr, int dc) {
+	if (dr == 0 && dc == 1) return "going across";
+	if (dr == 1 && dc == 0) return "going down";
+	if (dr == 0 && dc == -1) return "going backwards, to the left";
+	if (dr == -1 && dc == 0) return "going up";
+	if (dr == 1 && dc == 1) return "going diagonally down to the right";
+	if (dr == -1 && dc == -1) return "going diagonally up to the left";
+	if (dr == 1 && dc == -1) return "going diagonally down to the left";
+	return "going diagonally up to the right";
+}
+
+void game_wordsearch(GameInfo@ gi) {
+	int size = 5 + g_level / 25 + g_grade / 3;
+	if (g_grade == 0) size = g_level <= 50 ? 4 : 5;
+	if (size > 10) size = 10;
+	int want = lv_i(3, 8);
+	if (g_grade == 0) want = lv_i(2, 4);
+	if (want > size) want = size;
+	// Which ways words may run.
+	int[] drs = {0};
+	int[] dcs = {1};
+	if (g_level > 10 || g_grade >= 3) { drs.insert_last(1); dcs.insert_last(0); }
+	if (g_level > 40 && g_grade >= 1) { drs.insert_last(1); dcs.insert_last(1); }
+	if (g_level > 60 && g_grade >= 2) { drs.insert_last(0); dcs.insert_last(-1); drs.insert_last(-1); dcs.insert_last(0); }
+	if (g_level > 80 && g_grade >= 3) { drs.insert_last(-1); dcs.insert_last(-1); drs.insert_last(1); dcs.insert_last(-1); drs.insert_last(-1); dcs.insert_last(1); }
+	// Place the words.
+	string[] letters_at(size * size, "");
+	Hidden@[] words;
+	string[]@ pool = grade_word_list();
+	string[] fits;
+	for (uint i = 0; i < pool.length(); i++) {
+		string w = only_letters(pool[i]);
+		if (w.length() >= 2 && int(w.length()) <= size && fits.find(w) < 0) fits.insert_last(w);
+	}
+	if (fits.length() < 3) for (uint i = 0; i < g_all_words.length(); i++) if (int(g_all_words[i].length()) <= size && fits.find(g_all_words[i]) < 0) fits.insert_last(g_all_words[i]);
+	shuffle_strings(fits);
+	for (uint wi = 0; wi < fits.length() && int(words.length()) < want; wi++) {
+		string w = fits[wi];
+		for (int t = 0; t < 120; t++) {
+			int d = random(0, drs.length() - 1);
+			int dr = drs[d];
+			int dc = dcs[d];
+			int r0 = random(0, size - 1);
+			int c0 = random(0, size - 1);
+			int r1 = r0 + dr * (int(w.length()) - 1);
+			int c1 = c0 + dc * (int(w.length()) - 1);
+			if (r1 < 0 || r1 >= size || c1 < 0 || c1 >= size) continue;
+			bool ok = true;
+			for (uint k = 0; k < w.length() && ok; k++) {
+				string g = letters_at[(r0 + dr * int(k)) * size + c0 + dc * int(k)];
+				if (!g.empty() && g != w.substr(k, 1)) ok = false;
+			}
+			if (!ok) continue;
+			for (uint k = 0; k < w.length(); k++) letters_at[(r0 + dr * int(k)) * size + c0 + dc * int(k)] = w.substr(k, 1);
+			Hidden h;
+			h.word = w;
+			h.row = r0;
+			h.col = c0;
+			h.dr = dr;
+			h.dc = dc;
+			words.insert_last(h);
+			break;
+		}
+	}
+	for (int i = 0; i < size * size; i++) if (letters_at[i].empty()) letters_at[i] = random_letter();
+	string word_list = "";
+	for (uint i = 0; i < words.length(); i++) word_list += (i == 0 ? "" : ", ") + words[i].word;
+	string ways = dcs.length() == 1 ? "across, from left to right" : (dcs.length() == 2 ? "across and down" : (dcs.length() <= 3 ? "across, down and diagonally" : "every way, even backwards"));
+	string how = "Find the hidden words in a letters_at of " + size + " rows and " + size + " columns. Words run " + ways + ". Use the arrows to move, and Cristy says each letter. Press Enter on the first letter of a word, then move to its last letter and press Enter again. R reads the row, C reads the column, P says where you are, W says the words still hidden, H asks Marshall for a hint, and Backspace lets go of a first letter.";
+	if (!game_intro(gi.title, how, "find all " + words.length() + " words: " + word_list)) return;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	g_pic.grid_w = size;
+	g_pic.grid_h = size;
+	g_pic.grid_marks.resize(size * size);
+	g_pic.grid_labels.resize(size * size);
+	bool[] found_cell(size * size, false);
+	int pos = 0;
+	int start = -1;
+	int found = 0;
+	int tries_left = words.length() + lv_i(6, 2);
+	if (boss_level()) tries_left = words.length() + 1;
+	say("Find: " + word_list + ". Row 1, column 1: " + letters_at[0] + ".", true);
+	clear_keys();
+	while (found < int(words.length())) {
+		if (!game_step()) break;
+		int a = arrow_pressed();
+		int r = pos / size;
+		int c = pos % size;
+		int np = pos;
+		if (a == 1 && c > 0) np = pos - 1;
+		else if (a == 3 && c < size - 1) np = pos + 1;
+		else if (a == 2 && r > 0) np = pos - size;
+		else if (a == 4 && r < size - 1) np = pos + size;
+		if (a != 0) {
+			if (np == pos) sfx("bump");
+			else {
+				pos = np;
+				sfx("menu_move", spot_pan(pos % size, size), 100.0 + float(size - pos / size) * 3.0, -8);
+				say(letters_at[pos] + (found_cell[pos] ? ", found" : "") + (pos == start ? ", first letter" : ""), true);
+			}
+		}
+		if (key_pressed(KEY_R)) {
+			string row = "";
+			for (int k = 0; k < size; k++) row += (k == 0 ? "" : ", ") + letters_at[(pos / size) * size + k];
+			say("Row " + (pos / size + 1) + ": " + row, true);
+		}
+		if (key_pressed(KEY_C)) {
+			string col = "";
+			for (int k = 0; k < size; k++) col += (k == 0 ? "" : ", ") + letters_at[k * size + pos % size];
+			say("Column " + (pos % size + 1) + ": " + col, true);
+		}
+		if (key_pressed(KEY_P)) say("Row " + (pos / size + 1) + ", column " + (pos % size + 1) + ": " + letters_at[pos] + ".", true);
+		if (key_pressed(KEY_W)) {
+			string left = "";
+			for (uint k = 0; k < words.length(); k++) if (!words[k].found) left += (left.empty() ? "" : ", ") + words[k].word;
+			say("Still hidden: " + left + ".", true);
+		}
+		if (key_pressed(KEY_H)) {
+			if (hints_off()) marshall("Marshall says: No hints in this stage. You've got this!");
+			else {
+				for (uint k = 0; k < words.length(); k++) {
+					if (words[k].found) continue;
+					marshall("Marshall says: " + words[k].word + " starts in row " + (words[k].row + 1) + ", column " + (words[k].col + 1) + ", " + dir_name(words[k].dr, words[k].dc) + ".");
+					break;
+				}
+			}
+		}
+		if (key_pressed(KEY_BACK) && start >= 0) {
+			start = -1;
+			say("Let go of the first letter.", true);
+		}
+		if (enter_pressed()) {
+			if (start < 0) {
+				start = pos;
+				sfx("card_flip");
+				say("First letter, " + letters_at[pos] + ". Now move to the last letter and press Enter.", true);
+			} else if (pos == start) {
+				start = -1;
+				say("Let go of the first letter.", true);
+			} else {
+				int r0 = start / size;
+				int c0 = start % size;
+				int r1 = pos / size;
+				int c1 = pos % size;
+				int dr = r1 > r0 ? 1 : (r1 < r0 ? -1 : 0);
+				int dc = c1 > c0 ? 1 : (c1 < c0 ? -1 : 0);
+				bool straight = (r0 == r1) || (c0 == c1) || (iabs(r1 - r0) == iabs(c1 - c0));
+				string picked = "";
+				if (straight) {
+					int steps = iabs(r1 - r0) > iabs(c1 - c0) ? iabs(r1 - r0) : iabs(c1 - c0);
+					for (int k = 0; k <= steps; k++) picked += letters_at[(r0 + dr * k) * size + c0 + dc * k];
+				}
+				int hit = -1;
+				for (uint k = 0; k < words.length(); k++) {
+					if (words[k].found) continue;
+					if (picked == words[k].word) hit = k;
+				}
+				if (hit >= 0) {
+					words[hit].found = true;
+					found++;
+					int steps = int(words[hit].word.length()) - 1;
+					for (int k = 0; k <= steps; k++) found_cell[(r0 + dr * k) * size + c0 + dc * k] = true;
+					sfx("match");
+					cristy("You found " + words[hit].word + "! " + found + " of " + words.length() + ".");
+				} else {
+					tries_left--;
+					sfx("wrong");
+					marshall((straight ? "That spells " + spelled(picked) + ". It is not one of the words." : "That is not a straight line.") + (tries_left <= 3 ? " " + tries_left + " tries left." : ""));
+					if (tries_left <= 0) {
+						wait(1200);
+						break;
+					}
+				}
+				start = -1;
+			}
+		}
+		for (int i = 0; i < size * size; i++) {
+			g_pic.grid_labels[i] = letters_at[i].upper();
+			g_pic.grid_marks[i] = i == start ? 3 : (found_cell[i] ? 1 : 0);
+		}
+		g_pic.grid_x = pos % size;
+		g_pic.grid_y = pos / size;
+		g_pic.lines = {found + " of " + words.length() + " words found", "Find: " + word_list};
+		g_status = found + " of " + words.length() + " words found. " + tries_left + " tries left. Row " + (pos / size + 1) + ", column " + (pos % size + 1) + ".";
+	}
+	bool all = found == int(words.length());
+	level_end(gi.title, found, "words found", all, all ? "You found every word!" : "Out of tries.");
+}
+
+// ==== Crossword ====
+
+class Entry {
+	string word;
+	string clue;
+	int row;
+	int col;
+	bool across;
+	int number = 0;
+	bool solved = false;
+}
+
+class Crossword {
+	Entry@[] entries;
+	dictionary cells;   // "row,col" -> letter
+	dictionary shown;   // "row,col" -> "1" when the letter is filled in
+	int rows = 0;
+	int cols = 0;
+
+	string at(int r, int c) { return dict_get(cells, cell_key(r, c)); }
+	bool is_shown(int r, int c) { return shown.exists(cell_key(r, c)); }
+
+	bool fits(const string&in w, int r, int c, bool across) {
+		int dr = across ? 0 : 1;
+		int dc = across ? 1 : 0;
+		// The squares just before and after the word must be empty.
+		if (!at(r - dr, c - dc).empty()) return false;
+		if (!at(r + dr * int(w.length()), c + dc * int(w.length())).empty()) return false;
+		bool crosses = false;
+		for (uint k = 0; k < w.length(); k++) {
+			int rr = r + dr * int(k);
+			int cc = c + dc * int(k);
+			string here = at(rr, cc);
+			if (!here.empty()) {
+				if (here != w.substr(k, 1)) return false;
+				crosses = true;
+				continue;
+			}
+			// No letters touching the sides of the new word.
+			if (!at(rr + dc, cc + dr).empty() || !at(rr - dc, cc - dr).empty()) return false;
+		}
+		return crosses || entries.length() == 0;
+	}
+
+	void place(const string&in w, const string&in clue, int r, int c, bool across) {
+		for (uint k = 0; k < w.length(); k++) cells.set(cell_key(r + (across ? 0 : int(k)), c + (across ? int(k) : 0)), w.substr(k, 1));
+		Entry e;
+		e.word = w;
+		e.clue = clue;
+		e.row = r;
+		e.col = c;
+		e.across = across;
+		entries.insert_last(e);
+	}
+
+	// Builds a crossword from words and clues. Returns how many words fit.
+	int build(string[]@ words, string[]@ clues, int want, Rng@ rng) {
+		for (uint i = 0; i < words.length() && int(entries.length()) < want; i++) {
+			string w = words[i];
+			if (entries.length() == 0) {
+				place(w, clues[i], 0, 0, true);
+				continue;
+			}
+			bool done = false;
+			// Try every crossing with a letter already in the grid.
+			for (uint e = 0; e < entries.length() && !done; e++) {
+				Entry@ old = entries[e];
+				for (uint a = 0; a < old.word.length() && !done; a++) {
+					for (uint b = 0; b < w.length() && !done; b++) {
+						if (old.word.substr(a, 1) != w.substr(b, 1)) continue;
+						bool across = !old.across;
+						int r = old.across ? old.row - int(b) : old.row + int(a);
+						int c = old.across ? old.col + int(a) : old.col - int(b);
+						if (fits(w, r, c, across)) {
+							place(w, clues[i], r, c, across);
+							done = true;
+						}
+					}
+				}
+			}
+		}
+		// Move everything so the top left is row 0, column 0, and number the clues.
+		int minr = 999, minc = 999, maxr = -999, maxc = -999;
+		for (uint i = 0; i < entries.length(); i++) {
+			Entry@ e = entries[i];
+			int er = e.row + (e.across ? 0 : int(e.word.length()) - 1);
+			int ec = e.col + (e.across ? int(e.word.length()) - 1 : 0);
+			if (e.row < minr) minr = e.row;
+			if (e.col < minc) minc = e.col;
+			if (er > maxr) maxr = er;
+			if (ec > maxc) maxc = ec;
+		}
+		dictionary moved;
+		for (uint i = 0; i < entries.length(); i++) {
+			entries[i].row -= minr;
+			entries[i].col -= minc;
+			Entry@ e = entries[i];
+			for (uint k = 0; k < e.word.length(); k++) moved.set(cell_key(e.row + (e.across ? 0 : int(k)), e.col + (e.across ? int(k) : 0)), e.word.substr(k, 1));
+		}
+		cells = moved;
+		rows = maxr - minr + 1;
+		cols = maxc - minc + 1;
+		int n = 0;
+		for (int r = 0; r < rows; r++) {
+			for (int c = 0; c < cols; c++) {
+				bool starts = false;
+				for (uint i = 0; i < entries.length(); i++) if (entries[i].row == r && entries[i].col == c) starts = true;
+				if (!starts) continue;
+				n++;
+				for (uint i = 0; i < entries.length(); i++) if (entries[i].row == r && entries[i].col == c) entries[i].number = n;
+			}
+		}
+		// Clues in order: across first, then down, by number.
+		Entry@[] sorted;
+		for (int pass = 0; pass < 2; pass++) {
+			for (int num = 1; num <= n; num++) {
+				for (uint i = 0; i < entries.length(); i++) if (entries[i].number == num && entries[i].across == (pass == 0)) sorted.insert_last(entries[i]);
+			}
+		}
+		entries = sorted;
+		return entries.length();
+	}
+
+	string pattern(Entry@ e, bool spoken) {
+		string s = "";
+		for (uint k = 0; k < e.word.length(); k++) {
+			int r = e.row + (e.across ? 0 : int(k));
+			int c = e.col + (e.across ? int(k) : 0);
+			string l = is_shown(r, c) ? at(r, c) : "";
+			if (spoken) s += (k == 0 ? "" : ", ") + (l.empty() ? "blank" : l);
+			else s += l.empty() ? "_" : l.upper();
+		}
+		return s;
+	}
+
+	void show_word(Entry@ e) {
+		e.solved = true;
+		for (uint k = 0; k < e.word.length(); k++) shown.set(cell_key(e.row + (e.across ? 0 : int(k)), e.col + (e.across ? int(k) : 0)), "1");
+		// A word can be finished by its crossing words.
+		for (uint i = 0; i < entries.length(); i++) if (!entries[i].solved && pattern(entries[i], false).find("_") < 0) entries[i].solved = true;
+	}
+
+	string label(Entry@ e) {
+		return e.number + " " + (e.across ? "Across" : "Down") + ", " + e.word.length() + " letters";
+	}
+}
+
+// The words and clues for a crossword, in the grade, mixed by the seed.
+Crossword@ make_crossword(int want, Rng@ rng) {
+	string[] words;
+	string[] clues;
+	Word@[]@ list = words_for(g_grade);
+	int[] order;
+	for (uint i = 0; i < list.length(); i++) order.insert_last(i);
+	for (int i = int(order.length()) - 1; i > 0; i--) {
+		int j = rng.next(0, i);
+		int t = order[i]; order[i] = order[j]; order[j] = t;
+	}
+	for (uint i = 0; i < order.length(); i++) {
+		Word@ w = list[order[i]];
+		string clean = only_letters(w.word);
+		if (clean.length() < 3 || clean.length() > 11 || clean != w.word.lower()) continue;
+		words.insert_last(clean);
+		clues.insert_last(w.meaning);
+	}
+	// The longest word first gives the others more to cross.
+	Crossword@ best = Crossword();
+	for (int t = 0; t < 6; t++) {
+		Crossword@ cw = Crossword();
+		string[] ws = words;
+		string[] cs = clues;
+		if (t > 0) {
+			for (int i = int(ws.length()) - 1; i > 0; i--) {
+				int j = rng.next(0, i);
+				string a = ws[i]; ws[i] = ws[j]; ws[j] = a;
+				string b = cs[i]; cs[i] = cs[j]; cs[j] = b;
+			}
+		}
+		int got = cw.build(ws, cs, want, rng);
+		if (got > int(best.entries.length())) @best = cw;
+		if (got >= want) break;
+	}
+	return best;
+}
+
+// Types a crossword answer. Returns the word, or "" to go back to the clues.
+string type_answer(const string&in prompt, int length) {
+	string text = "";
+	cristy(prompt + " Type the word, then press Enter. Enter with nothing typed goes back to the clues.");
+	clear_keys();
+	get_characters();
+	g_typing = true;
+	while (true) {
+		if (!game_step()) break;
+		string ch = get_characters();
+		for (uint i = 0; i < ch.length(); i++) {
+			string c = ch.substr(i, 1).lower();
+			if (ALPHABET.find(c) >= 0) {
+				text += c;
+				say(c, true);
+			}
+		}
+		if (key_repeating(KEY_BACK) && text.length() > 0) {
+			string gone = text.substr(text.length() - 1);
+			text = text.substr(0, text.length() - 1);
+			say(gone + " deleted", true);
+		}
+		if (key_pressed(KEY_UP) || key_pressed(KEY_F2)) say(text.empty() ? "Nothing typed yet." : spelled(text) + ". " + text.length() + " of " + length + " letters.", true);
+		g_pic.lines = {prompt, "Your answer: " + text + "_"};
+		if (key_pressed(KEY_RETURN) || key_pressed(KEY_NUMPAD_ENTER)) break;
+	}
+	g_typing = false;
+	clear_keys();
+	return text;
+}
+
+// Plays one crossword. Returns how many words were solved, or -1 if stopped.
+int play_crossword(Crossword@ cw, const string&in title, int &out mistakes, int &out hints) {
+	mistakes = 0;
+	hints = 0;
+	int focus = 0;
+	g_pic.grid_w = cw.cols;
+	g_pic.grid_h = cw.rows;
+	g_pic.grid_marks.resize(cw.cols * cw.rows);
+	g_pic.grid_labels.resize(cw.cols * cw.rows);
+	string first = "The crossword has " + cw.entries.length() + " clues. Up and Down go through them, Enter answers one. L says your letters, H asks Marshall for a letter, G reads the grid, S says how many are done.";
+	cristy(first);
+	wait(300);
+	say(clue_text(cw, focus), false);
+	clear_keys();
+	while (true) {
+		int solved = 0;
+		for (uint i = 0; i < cw.entries.length(); i++) if (cw.entries[i].solved) solved++;
+		g_status = solved + " of " + cw.entries.length() + " clues solved.";
+		if (solved == int(cw.entries.length())) return solved;
+		if (!game_step()) return -1;
+		int a = arrow_pressed();
+		if (a == 4 || a == 3) { focus = focus >= int(cw.entries.length()) - 1 ? 0 : focus + 1; sfx("menu_move"); say(clue_text(cw, focus), true); }
+		if (a == 2 || a == 1) { focus = focus <= 0 ? int(cw.entries.length()) - 1 : focus - 1; sfx("menu_move"); say(clue_text(cw, focus), true); }
+		Entry@ e = cw.entries[focus];
+		if (key_pressed(KEY_L)) say(e.solved ? e.word + ", solved." : "Your letters: " + cw.pattern(e, true) + ".", true);
+		if (key_pressed(KEY_G)) say(grid_text(cw), true);
+		if (key_pressed(KEY_H)) {
+			if (e.solved) say("That one is already solved.", true);
+			else if (hints_off()) marshall("Marshall says: No hints in this stage. You can do it!");
+			else {
+				for (uint k = 0; k < e.word.length(); k++) {
+					int r = e.row + (e.across ? 0 : int(k));
+					int c = e.col + (e.across ? int(k) : 0);
+					if (cw.is_shown(r, c)) continue;
+					cw.shown.set(cell_key(r, c), "1");
+					hints++;
+					marshall("Marshall says: letter " + (k + 1) + " is " + cw.at(r, c) + ". " + cw.pattern(e, true) + ".");
+					break;
+				}
+				for (uint i = 0; i < cw.entries.length(); i++) if (!cw.entries[i].solved && cw.pattern(cw.entries[i], false).find("_") < 0) cw.entries[i].solved = true;
+			}
+		}
+		if (enter_pressed()) {
+			if (e.solved) {
+				say(e.word + " is already solved. Choose another clue.", true);
+				continue;
+			}
+			string answer;
+			if (can_type()) answer = type_answer(cw.label(e) + ": " + e.clue + ". " + cw.pattern(e, true) + ".", e.word.length());
+			else {
+				// Choose the word: words of the same length make the other answers.
+				string[] wr;
+				string[]@ list = grade_word_list();
+				for (uint i = 0; i < list.length(); i++) if (list[i].length() == e.word.length() && list[i] != e.word) wr.insert_last(list[i]);
+				if (wr.length() < 2) wr = other_words(e.word, 4);
+				Q@ q = choice_q(cw.label(e) + ": " + e.clue + ".", e.word, wr);
+				q.reveal = false;
+				int r = ask(q, g_status);
+				g_pic.choices.resize(0);
+				if (r < 0) return -1;
+				answer = r == 1 ? e.word : "-";
+			}
+			if (answer.empty()) {
+				say(clue_text(cw, focus), true);
+				continue;
+			}
+			if (answer == e.word) {
+				cw.show_word(e);
+				sfx("match");
+				cristy("Yes! " + e.word + ". " + spelled(e.word) + ".");
+			} else {
+				mistakes++;
+				sfx("wrong");
+				if (answer != "-") marshall("Not quite. " + answer + " does not fit. Try another clue, or try again.");
+			}
+		}
+		// The picture: letters you have, empty squares, and nothing between words.
+		for (int r = 0; r < cw.rows; r++) {
+			for (int c = 0; c < cw.cols; c++) {
+				int i = r * cw.cols + c;
+				string l = cw.at(r, c);
+				g_pic.grid_marks[i] = l.empty() ? 2 : (cw.is_shown(r, c) ? 1 : 0);
+				g_pic.grid_labels[i] = (!l.empty() && cw.is_shown(r, c)) ? l.upper() : "";
+			}
+		}
+		g_pic.grid_x = e.col;
+		g_pic.grid_y = e.row;
+		g_pic.lines = {title, cw.label(e) + ": " + e.clue};
+	}
+	return -1;
+}
+
+string clue_text(Crossword@ cw, int i) {
+	Entry@ e = cw.entries[i];
+	return cw.label(e) + ": " + e.clue + (e.solved ? ". Solved: " + e.word + "." : ". " + cw.pattern(e, true) + ".");
+}
+
+string grid_text(Crossword@ cw) {
+	string s = "The grid has " + cw.rows + " rows and " + cw.cols + " columns. ";
+	for (int r = 0; r < cw.rows; r++) {
+		s += "Row " + (r + 1) + ": ";
+		for (int c = 0; c < cw.cols; c++) {
+			string l = cw.at(r, c);
+			s += (c == 0 ? "" : ", ") + (l.empty() ? "dark" : (cw.is_shown(r, c) ? l : "blank"));
+		}
+		s += ". ";
+	}
+	return s;
+}
+
+void game_crossword(GameInfo@ gi) {
+	int want = lv_i(4, 9);
+	if (g_grade == 0) want = lv_i(3, 5);
+	// The same level always gives the same puzzle.
+	Rng rng(uint(g_level * 7919 + g_grade * 104729 + 17));
+	Crossword@ cw = make_crossword(want, rng);
+	int allowed = lv_i(4, 1);
+	if (boss_level()) allowed = 0;
+	string how = "Cristy reads the clues. Up and Down go through them, and Enter answers one: type the word, or choose it on a phone. L says the letters you have from crossing words, H asks Marshall to show a letter, and G reads the whole grid.";
+	if (!game_intro(gi.title, how, "solve all " + cw.entries.length() + " clues with no more than " + allowed + " wrong answers")) return;
+	g_pic.reset(gi.title + ", " + grade_name(g_grade), gi.color);
+	int mistakes, hints;
+	int solved = play_crossword(cw, gi.title, mistakes, hints);
+	if (solved < 0) solved = 0;
+	bool all = solved == int(cw.entries.length());
+	level_end(gi.title, solved, "clues solved", all && mistakes <= allowed, all ? "You solved the crossword with " + mistakes + " wrong answers" + (hints > 0 ? " and " + hints + " letters from Marshall." : ".") : "");
+}
+
+// ==== Crossword of the Day ====
+
+int today_number() {
+	calendar c;
+	return c.year * 10000 + c.month * 100 + c.day;
+}
+
+string today_words() {
+	calendar c;
+	string[] months = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+	return months[c.month - 1] + " " + c.day + ", " + c.year;
+}
+
+void crossword_of_the_day() {
+	int day = today_number();
+	string key = "daily." + day + "." + g_grade;
+	bool done_today = g_progress.get(key) > 0;
+	int streak = g_progress.get("daily_streak." + g_grade);
+	int last = g_progress.get("daily_last." + g_grade);
+	string intro = "Crossword of the Day for " + today_words() + ", " + grade_name(g_grade) + ". Everyone in this grade gets the same puzzle today, and a new one tomorrow.";
+	if (streak > 0) intro += " Your streak is " + streak + (streak == 1 ? " day." : " days in a row.");
+	if (done_today) intro += " You already solved today's puzzle! You can play it again for fun.";
+	menu@ m = make_menu(intro + nav_hint());
+	m.add_item(done_today ? "Play today's puzzle again" : "Play today's puzzle", "play");
+	m.add_item("Go back", "back");
+	if (run_menu(m) != "play") return;
+	g_level = 30;
+	g_current_game = "daily@" + g_grade;
+	stop_all_game_sounds();
+	g_game_stopped = false;
+	g_paused_total = 0;
+	g_game_start = ticks();
+	Rng rng(uint(day * 31 + g_grade * 1009));
+	Crossword@ cw = make_crossword(g_grade == 0 ? 4 : 7, rng);
+	g_pic.reset("Crossword of the Day", 0x6A1B9A);
+	sfx("game_start");
+	int mistakes, hints;
+	int solved = play_crossword(cw, "Crossword of the Day", mistakes, hints);
+	stop_all_game_sounds();
+	g_pic.active = false;
+	bool all = solved == int(cw.entries.length());
+	string msg;
+	if (all) {
+		sfx("new_best");
+		if (!done_today) {
+			// The streak goes on if yesterday's puzzle was solved too.
+			bool kept = last > 0 && days_between(last, day) == 1;
+			streak = kept ? streak + 1 : 1;
+			g_progress.data.set("daily_streak." + g_grade, streak);
+			g_progress.data.set("daily_last." + g_grade, day);
+			g_progress.data.set(key, 1);
+			g_progress.save();
+		}
+		check_goals(true);
+		check_achievements(true);
+		msg = "You solved today's crossword with " + mistakes + " wrong answers" + (hints > 0 ? " and " + hints + " letters from Marshall" : "") + "! Your streak is " + streak + (streak == 1 ? " day." : " days in a row.") + " " + pick(marshall_cheers);
+	} else {
+		msg = "Puzzle stopped. Come back any time today to finish it.";
+		sfx("game_over");
+	}
+	g_game_stopped = false;
+	say(msg, true);
+	wait(500);
+	clear_keys();
+}
+
+// Days from one YYYYMMDD date to another (small gaps only, for streaks).
+int days_between(int a, int b) {
+	return day_count(b) - day_count(a);
+}
+
+int day_count(int ymd) {
+	int y = ymd / 10000;
+	int m = (ymd / 100) % 100;
+	int d = ymd % 100;
+	// Days since a fixed start, using the usual calendar rules.
+	if (m <= 2) { y--; m += 12; }
+	return 365 * y + y / 4 - y / 100 + y / 400 + (153 * (m - 3) + 2) / 5 + d;
+}

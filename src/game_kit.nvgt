@@ -172,7 +172,7 @@ bool mixed_grades() { return g_level > 60; }
 
 // Time for each question in timed stages, in milliseconds.
 int question_ms(bool typed) {
-	if (!timed_level()) return 0;
+	if (!timed_level() || !g_timers_on) return 0;
 	int ms = int(lv_f(30000, 8000));
 	if (typed) ms += 8000;
 	if (g_grade <= 1) ms += 8000;
@@ -182,6 +182,7 @@ int question_ms(bool typed) {
 string stage_text() {
 	string s = "Stage " + (stage() + 1) + ", " + stage_about[stage()];
 	if (boss_level()) s += " This is Marshall's Challenge!";
+	if ((timed_level() || g_current_game.substr(0, 5) == "speed") && !g_timers_on) s += " Timers are off in Settings, so take your time.";
 	return s;
 }
 
@@ -260,6 +261,7 @@ void level_end(const string&in title, int score, const string&in unit, bool pass
 	say(msg, true);
 	g_last_game_message = msg;
 	wait(400);
+	if (!stopped) record_activity(g_current_game, g_level, score, passed);
 	clear_keys();
 }
 

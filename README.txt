@@ -1,7 +1,7 @@
 Words with Cristy & Marshall
 ============================
 
-100 word games for every level, from Pre-K to College, with Cristy and
+105 word games and puzzles for every level, from Pre-K to College, with Cristy and
 Marshall, two friendly robots. Everything is spoken, so it works with a
 screen reader (NVDA on Windows, Linda or Orca on Linux and Sona, TalkBack
 on Android), and there are pictures, mouse and touch for people who can see.
@@ -36,7 +36,7 @@ something new:
 10. Champion (91 to 100): the hardest levels of all.
 Every 10th level is Marshall's Challenge: you may miss only one.
 
-The 100 games
+The 105 games
 -------------
 1. Word Trivia: word questions about letters, spelling, meanings and books.
 2. Word Memory Match: find the pairs of word cards.
@@ -138,6 +138,30 @@ The 100 games
 98. Three Strikes: keep going until three wrong.
 99. Hot Potato: answer before the potato burns.
 100. Beat Marshall: get more right than Marshall.
+101. Word Search: find hidden words in a letter grid, by ear or by eye.
+102. Crossword: solve a crossword from spoken clues.
+103. Word Hunt: like a picture hunt, but with words. Search a scene to find
+     the things on your list.
+104. Fill in the Blank: Type It: type the missing word.
+105. Multiple Choice Mix: every kind of word question, multiple choice.
+
+Crossword of the Day
+--------------------
+In the main menu. Everyone in the same grade gets the same new crossword
+each day. Solve it on days in a row to build your streak.
+
+Daily goals and achievements
+----------------------------
+In the main menu. Three new goals every day, like "Play 3 different games"
+or "Solve the Crossword of the Day". Cristy tells you when you finish one.
+Finish all three for a goal day. There are also 21 achievements to unlock,
+like First Steps, Explorer, Challenge Champ, Storyteller, Puzzle Week and
+Sky High.
+
+Timers
+------
+Settings, Question timers: turn the clock off everywhere. With timers off,
+the one-minute games become a set number of questions.
 
 Keys
 ----
@@ -155,6 +179,14 @@ Robot Rescue: type a letter, or pick one with Up and Down and press Enter.
 F2 says the word so far, F3 the meaning, F4 the letters you guessed.
 Catch the Word: Enter or Space catches a word.
 Clue Detective: C gives another clue.
+Word Search: arrows move and Cristy says each letter. Enter on the first
+letter, move to the last letter, Enter again. R reads the row, C the
+column, P says where you are, W lists the words still hidden, H asks
+Marshall where a word starts, Backspace lets go of a first letter.
+Crossword: Up and Down go through the clues, Enter answers one. L says
+your letters, H shows a letter, G reads the whole grid.
+Word Hunt: Left and Right move between places, Enter searches. Choose the
+thing on your list, or Nothing on my list. L says what you still need.
 Silly Story Maker: type a word, or Up and Down for Marshall's ideas, then
 Enter. R hears your story again. Your stories are saved in
 silly-stories.txt in your player folder.
