@@ -80,6 +80,9 @@ touch_keyboard_interface@ g_touch_iface = null;
 int g_menu_sim_key = 0;
 
 void say(const string&in text, bool interrupt = true) {
+	// A robot voice may be talking: interrupting speech stops it, other
+	// speech waits its turn (src/robot_voice.nvgt).
+	if (robot_before_speech(text, interrupt)) return;
 	g_speech_explicit = true;
 	g_speech_want_interrupt = interrupt;
 	speak(text, interrupt);
@@ -162,7 +165,7 @@ void android_speech_setup() {
 		else if (saved == "always_voice") g_speech_mode = SPEECH_VOICE;
 		else g_speech_mode = SPEECH_AUTO;
 	}
-	@tts_default_text_processing_callback = android_speech_filter;
+	@tts_default_text_processing_callback = robot_text_filter;  // passes on to android_speech_filter
 	g_android_talkback = !speech_uses_talkback(g_speech_mode, talkback_is_running());
 	android_speech_refresh(false);
 }
@@ -195,6 +198,7 @@ string android_start_hint() {
 }
 
 void touch_setup() {
+	robot_setup();
 	android_speech_setup();
 	if (g_touch_ready) return;
 	g_touch_ready = true;
@@ -219,6 +223,7 @@ void touch_release_simulated_keys() {
 
 // Called on every step of the game and of every menu.
 void touch_monitor() {
+	robot_pump();  // say what waited for a robot to finish (src/robot_voice.nvgt)
 	if (!g_touch_ready) return;
 	if (g_touch.current_finger_count > 0) g_last_input_ms = ticks();
 	// On a computer, phone-style gestures run only if chosen in Settings;

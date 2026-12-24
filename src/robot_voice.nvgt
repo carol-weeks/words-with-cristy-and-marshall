@@ -1,0 +1,331 @@
+// Words with Cristy & Marshall: real robot voices for Cristy and Marshall.
+//
+// Each robot line is turned into speech as sound, then given a robot sound:
+// a metal ring (ring modulation) and a short echo inside a metal body (a comb
+// filter). Cristy is higher and brighter, Marshall lower and buzzier.
+//
+// Where the speech comes from:
+// - Linux and Sona: eSpeak NG (the program espeak-ng), run by the game,
+//   because speech-dispatcher can only play speech, not hand it back.
+// - Windows and Android: the computer's or phone's own voice (tts_voice).
+// If none of these works, the line goes to the screen reader as before, so
+// the game is never silent. The text also goes to a braille display.
+//
+// Taking turns with the screen reader: nothing waits or blocks. Speech that
+// interrupts (a key pressed in a game or a menu) stops the robot at once,
+// just as it used to stop the screen reader. Speech that should come after
+// (a menu's first words after a greeting, a crossword clue) waits in a short
+// queue and is said when the robot has finished.
+// Robot voices can be turned off in Settings.
+
+bool g_robot_voices = true;
+sound@ g_robot_sound = null;
+tts_voice@ g_robot_tts = null;
+bool g_robot_tts_tried = false;
+bool g_robot_working = true;   // false after the voice failed, until Settings turns it on again
+int g_robot_cristy_voice = -1;
+int g_robot_marshall_voice = -1;
+bool g_robot_flushing = false; // saying queued speech now
+int[] g_robot_queue_who;       // 0: the screen reader, or a robot
+string[] g_robot_queue_text;
+
+const int ROBOT_CRISTY = 1;
+const int ROBOT_MARSHALL = 2;
+
+bool robot_talking() {
+	return @g_robot_sound != null && g_robot_sound.playing;
+}
+
+bool robot_busy() {
+	return robot_talking() || g_robot_queue_text.length() > 0;
+}
+
+// Stops the robot and forgets what was waiting.
+void robot_stop() {
+	if (@g_robot_sound != null) {
+		g_robot_sound.close();
+		@g_robot_sound = null;
+	}
+	g_robot_queue_who.resize(0);
+	g_robot_queue_text.resize(0);
+}
+
+void robot_queue_add(int who, const string&in text) {
+	g_robot_queue_who.insert_last(who);
+	g_robot_queue_text.insert_last(text);
+}
+
+// Called every turn of every menu and game (from touch_monitor): when the
+// robot has finished, says the next thing that was waiting.
+void robot_pump() {
+	// The player pressed a key or touched the screen: the robot stops at once,
+	// and what was waiting is dropped, because the player has moved on.
+	bool acted = robot_player_acted();
+	robot_remember_input();
+	if (robot_busy() && acted) {
+		robot_test_note("stopped by a key, " + g_robot_queue_text.length() + " waiting dropped");
+		robot_stop();
+		return;
+	}
+	if (robot_talking() || g_robot_queue_text.length() == 0) return;
+	int who = g_robot_queue_who[0];
+	string text = g_robot_queue_text[0];
+	g_robot_queue_who.remove_at(0);
+	g_robot_queue_text.remove_at(0);
+	if (who != 0 && robot_play(text, who)) return;
+	robot_test_note("now saying what waited: " + text);
+	g_robot_flushing = true;
+	speak(text, false);
+	g_robot_flushing = false;
+}
+
+// For speech from say(): interrupting speech stops the robot; other speech
+// waits its turn. Returns true if the speech was put in the queue.
+bool robot_before_speech(const string&in text, bool interrupt) {
+	if (g_robot_flushing || !robot_busy()) return false;
+	if (interrupt) {
+		robot_stop();
+		return false;
+	}
+	robot_queue_add(0, text);
+	return true;
+}
+
+// Did the player just press a key or touch the screen? Keys are looked at
+// without using them up (keys_down), so games and typing still get every
+// key. Only a key that was not down on the last turn counts, so the Enter
+// that chose an answer does not cut off Cristy's "Great job!".
+int[] g_robot_prev_down;
+int g_robot_prev_fingers = 0;
+
+bool robot_new_input() {
+	int[]@ now = keys_down();
+	for (uint i = 0; i < now.length(); i++) {
+		if (g_robot_prev_down.find(now[i]) < 0) return true;
+	}
+	return g_touch.current_finger_count > 0 && g_robot_prev_fingers == 0;
+}
+
+void robot_remember_input() {
+	g_robot_prev_down = keys_down();
+	g_robot_prev_fingers = g_touch.current_finger_count;
+}
+
+bool robot_player_acted() {
+	return robot_new_input();
+}
+
+// Every spoken text passes through here (menus speak without say()).
+// A menu that speaks because the player moved stops the robot; a menu that
+// speaks by itself (its title) waits until the robot has finished.
+string robot_text_filter(const string&in text) {
+	if (!g_speech_explicit && !g_robot_flushing && robot_busy() && !text.empty()) {
+		if (robot_player_acted()) robot_stop();
+		else {
+			robot_queue_add(0, text);
+			return "";
+		}
+	}
+	if (system_is_mobile) return android_speech_filter(text);
+	return text;
+}
+
+void robot_setup() {
+	@tts_default_text_processing_callback = robot_text_filter;
+}
+
+// ---- Making the speech ----
+
+// Finds a voice whose name has one of these words, or -1.
+int robot_find_voice(const string[]&in voices, const string[]&in words) {
+	for (uint w = 0; w < words.length(); w++) {
+		for (uint i = 0; i < voices.length(); i++) {
+			if (voices[i].lower().find(words[w]) >= 0) return i;
+		}
+	}
+	return -1;
+}
+
+void robot_setup_tts() {
+	if (g_robot_tts_tried) return;
+	g_robot_tts_tried = true;
+	tts_voice v;
+	@g_robot_tts = v;
+	string[]@ voices = v.list_voices();
+	if (@voices == null) return;
+	g_robot_cristy_voice = robot_find_voice(voices, {"zira", "hazel", "susan", "aria", "jenny", "eva", "female"});
+	g_robot_marshall_voice = robot_find_voice(voices, {"david", "mark", "george", "guy", "ryan", "male"});
+}
+
+// eSpeak NG: a known place, or just its name so the program search path
+// (which the Sona package fills in) finds it.
+string espeak_program() {
+	string[] places = {"/run/current-system/sw/bin/espeak-ng", "/usr/bin/espeak-ng", "/usr/local/bin/espeak-ng"};
+	for (uint i = 0; i < places.length(); i++) if (file_exists(places[i])) return places[i];
+	return "espeak-ng";
+}
+
+// The spoken line as a WAV file in memory, or "" if no voice could make it.
+string robot_speech_wav(const string&in text, int who) {
+	if (!system_is_mobile && !system_is_windows) {
+		string prog = espeak_program();
+		// Cristy: a higher voice; Marshall: a lower one. A space in front of the
+		// text keeps a line that starts with "-" from being read as an option.
+		string[] args = {prog, "--stdout", "-v", who == ROBOT_CRISTY ? "en-us+f2" : "en-us+m3", "-s", "150", "-p", who == ROBOT_CRISTY ? "72" : "28", " " + text};
+		process@ p = run(args, PROCESS_CAPTURE);
+		if (@p == null || !p.valid) return "";
+		string spoken = p.read();
+		p.wait();
+		return spoken;
+	}
+	robot_setup_tts();
+	if (@g_robot_tts == null) return "";
+	int voice = who == ROBOT_CRISTY ? g_robot_cristy_voice : g_robot_marshall_voice;
+	if (voice >= 0 && g_robot_tts.voice != voice) g_robot_tts.set_voice(voice);
+	return g_robot_tts.speak_to_memory(text);
+}
+
+uint robot_byte(const string&in d, uint at) {
+	return uint(character_to_ascii(d[at])) & 0xFF;
+}
+
+uint robot_u16(const string&in d, uint at) {
+	return robot_byte(d, at) | (robot_byte(d, at + 1) << 8);
+}
+
+uint robot_u32(const string&in d, uint at) {
+	return robot_u16(d, at) | (robot_u16(d, at + 2) << 16);
+}
+
+// Reads a WAV file in memory into mono samples from -1 to 1. Returns the
+// sample rate, or 0 if it is not a WAV this can read (16-bit or 8-bit PCM).
+int robot_read_wav(const string&in d, float[]&out samples) {
+	samples.resize(0);
+	if (d.length() < 44 || d.substr(0, 4) != "RIFF" || d.substr(8, 4) != "WAVE") return 0;
+	uint pos = 12;
+	int rate = 0, channels = 1, bits = 16, format = 1;
+	while (pos + 8 <= d.length()) {
+		string id = d.substr(pos, 4);
+		uint size = robot_u32(d, pos + 4);
+		uint body = pos + 8;
+		if (id == "fmt " && body + 16 <= d.length()) {
+			format = robot_u16(d, body);
+			channels = robot_u16(d, body + 2);
+			rate = int(robot_u32(d, body + 4));
+			bits = robot_u16(d, body + 14);
+		} else if (id == "data") {
+			if (rate <= 0 || channels <= 0 || (format != 1 && format != 0xFFFE)) return 0;
+			if (bits != 16 && bits != 8) return 0;
+			// eSpeak writes "unknown size" when it streams: use what is there.
+			uint end = (size == 0 || body + size > d.length() || size >= 0x7FFFF000) ? d.length() : body + size;
+			uint step = uint(channels) * uint(bits / 8);
+			uint count = (end - body) / step;
+			samples.resize(count);
+			for (uint i = 0; i < count; i++) {
+				uint at = body + i * step;
+				float v;
+				if (bits == 16) {
+					int s = int(robot_u16(d, at));
+					if (s >= 32768) s -= 65536;
+					v = float(s) / 32768.0;
+				} else v = (float(robot_byte(d, at)) - 128.0) / 128.0;
+				samples[i] = v;
+			}
+			return rate;
+		}
+		pos = body + size + (size % 2);
+	}
+	return 0;
+}
+
+// The robot sound. ring_hz: how fast the metal ring buzzes. comb_ms: the size
+// of the metal body. mix: how much of the ring is heard (0 to 1); some of the
+// plain voice stays in so every word is still clear.
+void robot_effect(float[]& s, int rate, float ring_hz, float comb_ms, float mix) {
+	uint n = s.length();
+	if (n == 0) return;
+	// One turn of the ring, worked out once.
+	uint period = uint(float(rate) / ring_hz);
+	if (period < 2) period = 2;
+	float[] ring(period);
+	for (uint i = 0; i < period; i++) ring[i] = sin(2.0 * 3.14159265 * float(i) / float(period));
+	uint delay = uint(float(rate) * comb_ms / 1000.0);
+	if (delay < 1) delay = 1;
+	float peak = 0.0001;
+	uint r = 0;
+	for (uint i = 0; i < n; i++) {
+		float v = s[i] * (1.0 - mix) + s[i] * ring[r] * mix;
+		r++;
+		if (r >= period) r = 0;
+		if (i >= delay) v += s[i - delay] * 0.45;  // s[i - delay] is already the robot sound
+		s[i] = v;
+		float a = v < 0 ? -v : v;
+		if (a > peak) peak = a;
+	}
+	// Even loudness, a little below the top so nothing crackles.
+	float gain = 0.85 / peak;
+	for (uint i = 0; i < n; i++) s[i] *= gain;
+}
+
+// Tests only: when the file robot_test_log is in the game's folder, robot
+// lines are also written to robot_lines.txt there, so a test can check them.
+void robot_test_log(int who, const string&in text) {
+	if (!file_exists(g_root + "/robot_test_log")) return;
+	file f;
+	if (f.open(g_root + "/robot_lines.txt", "a")) {
+		f.write((who == ROBOT_CRISTY ? "Cristy: " : "Marshall: ") + text + "\n");
+		f.close();
+	}
+}
+
+void robot_test_note(const string&in note) {
+	if (!file_exists(g_root + "/robot_test_log")) return;
+	file f;
+	if (f.open(g_root + "/robot_lines.txt", "a")) {
+		f.write("Note: " + note + "\n");
+		f.close();
+	}
+}
+
+// A robot line: said now if it interrupts, otherwise after what is being
+// said. Returns false if robot voices are off or no voice could be made, so
+// the caller uses the screen reader instead.
+bool robot_say(const string&in text, int who, bool interrupt) {
+	if (!g_robot_voices || !g_robot_working || text.empty()) return false;
+	if (!interrupt && robot_busy()) {
+		robot_queue_add(who, text);
+		return true;
+	}
+	if (interrupt) robot_stop();
+	if (!robot_play(text, who)) return false;
+	return true;
+}
+
+// Makes the robot line and plays it now.
+bool robot_play(const string&in text, int who) {
+	if (!g_robot_voices || !g_robot_working) return false;
+	string wav = robot_speech_wav(text, who);
+	float[] samples;
+	int rate = robot_read_wav(wav, samples);
+	if (rate <= 0 || samples.length() < 100) {
+		g_robot_working = false;  // do not try again on every line
+		return false;
+	}
+	if (who == ROBOT_CRISTY) robot_effect(samples, rate, 70.0, 4.0, 0.5);
+	else robot_effect(samples, rate, 45.0, 8.0, 0.5);
+	sound s;
+	if (!s.load_pcm(samples, rate, 1)) return false;
+	// Windows and phones use one voice for both robots when there is only
+	// one: Cristy is then a little higher and Marshall a little lower.
+	if (system_is_mobile || system_is_windows) {
+		int own = who == ROBOT_CRISTY ? g_robot_cristy_voice : g_robot_marshall_voice;
+		if (own < 0) s.pitch = who == ROBOT_CRISTY ? 112 : 88;
+	}
+	stop_speech();  // the screen reader stops, so the robot is heard
+	if (@g_robot_sound != null) g_robot_sound.close();
+	s.play();
+	@g_robot_sound = s;
+	screen_reader_braille(text);
+	robot_test_log(who, text);
+	return true;
+}

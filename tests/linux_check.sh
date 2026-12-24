@@ -22,9 +22,9 @@ case "$XDG_RUNTIME_DIR" in /tmp/wftest.*) ;; *) echo "Not in the private setup, 
 SHOTS=$HERE/tests/shots; mkdir -p "$SHOTS"
 LOG=$T/spoken.txt; : > "$LOG"
 printf 'pcm.!default { type null }\n' > "$T/asound.conf"; export ALSA_CONFIG_PATH=$T/asound.conf
-G=""; FL=""; SPD=""; XVFB=""; PA=""
+G=""; FL=""; SPD=""; XVFB=""; PA=""; REC=""
 # Stops only the process numbers this test started, even if it ends early.
-cleanup() { kill $G $FL $SPD $XVFB $PA 2>/dev/null; sleep 1; kill -9 $G 2>/dev/null; }
+cleanup() { kill $G $REC $FL $SPD $XVFB $PA 2>/dev/null; sleep 1; kill -9 $G 2>/dev/null; }
 trap cleanup EXIT
 pulseaudio -n --daemonize=no --exit-idle-time=-1 -L module-null-sink -L module-native-protocol-unix >/dev/null 2>&1 & PA=$!
 python3 "$HERE/tests/fake_linda.py" "$LOG" & FL=$!
@@ -36,7 +36,16 @@ export PATH="$T/bin:$PATH" SPEECHD_ADDRESS="unix_socket:$T/run/speechd.sock"
 [ "$(command -v speech-dispatcher)" = "$T/bin/speech-dispatcher" ] || { echo "Stand-in not found first, stopping."; exit 1; }
 sleep 2
 export DISPLAY=:88
-k() { for key in "$@"; do xdotool key "$key"; sleep 0.6; done; }
+# Keys are held for a moment, like a person presses them, so the game sees
+# them as held down (a robot voice stops when a key goes down).
+k() { for key in "$@"; do xdotool keydown "$key"; sleep 0.06; xdotool keyup "$key"; sleep 0.6; done; }
+# Robot voices: the game writes its robot lines to a file (only when this
+# marker is there), and the silent sound server is recorded so Whisper can
+# check that the robots really talked (if WHISPER and WHISPER_MODEL are set).
+mkdir -p "$XDG_DATA_HOME/SonaGroop/WordFun" && : > "$XDG_DATA_HOME/SonaGroop/WordFun/robot_test_log"
+ROBOT=$XDG_DATA_HOME/SonaGroop/WordFun/robot_lines.txt
+REC=""
+parec -d null.monitor --file-format=wav "$T/heard.wav" & REC=$!
 "$APP" >"$T/app.log" 2>&1 & G=$!
 sleep 5
 import -window root "$SHOTS/0-welcome.png"
@@ -79,7 +88,7 @@ k Return; sleep 1.5; k Return; sleep 5               # level 1, Start
 # Type a word for each blank, then one of Marshall's ideas, until the story is read.
 n=0
 for w in zebra purple spaghetti wiggle grumpy kapow Bob seven elbow amazed giggle pickle; do
-  grep -q "Here is your silly story" "$LOG" && break
+  grep -q "Here is your silly story" "$LOG" "$ROBOT" 2>/dev/null && break
   n=$((n+1))
   if [ $n = 3 ]; then k Down Return; else xdotool type --delay 60 "$w"; sleep 0.5; k Return; fi
   sleep 3
@@ -110,10 +119,21 @@ k Right; sleep 1; k Return; sleep 4; k Down Return; sleep 3; k l; sleep 2
 import -window root "$SHOTS/12-wordhunt.png"
 k Escape; sleep 1; k Down Down Return; sleep 3
 k Escape; sleep 1.5; k Escape; sleep 1.5; k Escape; sleep 1.5; k Down Return; sleep 4   # games, main menu, quit? yes
-cp "$LOG" "$SHOTS/spoken.txt"
+kill $REC 2>/dev/null; sleep 1
+echo "--- robot lines (first 15)"; head -15 "$ROBOT" 2>/dev/null
+fail=0
+grep -q "^Cristy: " "$ROBOT" 2>/dev/null || { echo "MISSING: Cristy's robot voice"; fail=1; }
+grep -q "^Marshall: " "$ROBOT" 2>/dev/null || { echo "MISSING: Marshall's robot voice"; fail=1; }
+if [ -n "${WHISPER:-}" ] && [ -n "${WHISPER_MODEL:-}" ] && [ -s "$T/heard.wav" ]; then
+  "$WHISPER" -m "$WHISPER_MODEL" -f "$T/heard.wav" -nt -np -l en 2>/dev/null > "$T/heard.txt"
+  echo "--- heard by Whisper (start)"; head -c 600 "$T/heard.txt"; echo
+  grep -qi "cristy\|marshall\|word" "$T/heard.txt" || { echo "MISSING: robot speech in the sound"; fail=1; }
+fi
+# Robot lines count as spoken for the checks below.
+sed 's/^[A-Za-z]*: //' "$ROBOT" >> "$LOG" 2>/dev/null
+cp "$ROBOT" "$SHOTS/robot_lines.txt" 2>/dev/null; cp "$LOG" "$SHOTS/spoken.txt"
 echo "--- spoken"; tail -n 30 "$LOG"
 echo "--- app log"; tail -5 "$T/app.log"
-fail=0
 grep -q "Grades 3 to 5" "$LOG" || { echo "MISSING: grade"; fail=1; }
 grep -q "Word Trivia, level 1" "$LOG" || { echo "MISSING: trivia intro"; fail=1; }
 grep -Eq "Great job|Correct|You got it|right|Super|Wonderful|Excellent|word star|Oops|Nice try|Almost|Good guess|Not this time" "$LOG" || { echo "MISSING: answer feedback"; fail=1; }
