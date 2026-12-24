@@ -16,6 +16,16 @@ Marshall is a blue robot, Cristy's best buddy. You hear a low boop when he
 talks. He helps when an answer is tricky: press H in a game and he takes
 away one wrong answer.
 
+Robot voices (new in 2.2.0): Cristy and Marshall talk in real robot voices.
+Cristy is high and bright, Marshall low and buzzy. Everything else (menus,
+answers, scores) is read by your screen reader as before. Any key stops a
+robot talking at once and still does its job. Their words also go to a
+braille display. To hear them through your screen reader instead, turn
+Robot voices off in Settings.
+On Linux and Sona the robot voices are made with eSpeak NG (espeak-ng); on
+Windows and Android with the computer's or phone's own voice. If no voice
+can be made, Cristy and Marshall talk through the screen reader.
+
 Grades
 ------
 Choose Pre-K, Kindergarten, Grades 1 and 2, Grades 3 to 5, Middle School,
