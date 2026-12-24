@@ -15,16 +15,18 @@ string[] marshall_oops = {"Oops, not quite.", "Nice try!", "Almost!", "Good gues
 string[] marshall_cheers = {"Marshall says: You did it! High five!", "Marshall says: Woo hoo! That was awesome!", "Marshall says: My gears are spinning with joy!", "Marshall says: You are amazing with words!"};
 string[] marshall_tries = {"Marshall says: Don't give up, you can do it!", "Marshall says: Let's try again together!", "Marshall says: Every try makes your brain stronger!", "Marshall says: So close! One more time!"};
 
+// Cristy and Marshall talk in their own robot voices (src/robot_voice.nvgt),
+// or through the screen reader if robot voices are off or cannot be made.
 void cristy(const string&in text, bool interrupt = true) {
 	sfx("cristy");
 	g_pic.robot_talking = 1;
-	say(text, interrupt);
+	if (!robot_say(text, ROBOT_CRISTY, interrupt)) say(text, interrupt);
 }
 
 void marshall(const string&in text, bool interrupt = true) {
 	sfx("marshall");
 	g_pic.robot_talking = 2;
-	say(text, interrupt);
+	if (!robot_say(text, ROBOT_MARSHALL, interrupt)) say(text, interrupt);
 }
 
 class Q {
