@@ -30,7 +30,7 @@ in stdenv.mkDerivation {
   inherit version;
   src = if bundle != null then bundle else fetchurl {
     url = "https://github.com/sona-groop/words-with-cristy-and-marshall/releases/download/v${version}/WordsWithCristyAndMarshall-Linux.tar.gz";
-    hash = "sha256-u7nUvwRf8anKeEyk7fazeoAOju/QHkv8X9//PiEkqRw=";
+    hash = "sha256-8aEHHHTdpecLSeGdgbWo3ZQavW+O53JFMQP0o9F68Mw=";
   };
   sourceRoot = ".";
   nativeBuildInputs = [ makeWrapper ];
